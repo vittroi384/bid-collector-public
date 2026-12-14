@@ -1,0 +1,39 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "00",
+   "resultMsg": "정상"
+  },
+  "body": {
+   "items": [
+    {
+     "bsnsDivNm": "일반용역",
+     "refNo": "의왕시청소년수련관-8790",
+     "prdctClsfcNoNm": " 2027년 의왕시청소년수련관 청소용역",
+     "orderInsttNm": "재단법인의왕시청소년재단",
+     "rlDminsttNm": "재단법인의왕시청소년재단",
+     "asignBdgtAmt": "113454470",
+     "rcptDt": "2026-12-11 07:48:25",
+     "opninRgstClseDt": "2026-12-14 11:00:00",
+     "swBizObjYn": "N",
+     "dlvrTmlmtDt": "2027-12-31 00:00:00",
+     "dlvrDaynum": "0",
+     "bfSpecRgstNo": "R26BD00314930",
+     "specDocFileUrl1": "https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00314930&fileType=BFDTL&fileSeq=1",
+     "specDocFileUrl2": "https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00314930&fileType=BFDTL&fileSeq=2",
+     "specDocFileUrl3": "https://www.g2b.go.kr/pn/pnz/pnza/UntyAtchFile/downloadFile.do?bfSpecRegNo=R26BD00314930&fileType=BFDTL&fileSeq=3",
+     "specDocFileUrl4": "",
+     "specDocFileUrl5": "",
+     "prdctDtlList": "",
+     "rgstDt": "2026-12-11 07:48:15",
+     "chgDt": "2026-12-11 07:54:48",
+     "bidNtceNoList": ""
+    }
+   ],
+   "numOfRows": 1,
+   "pageNo": 1,
+   "totalCount": 368
+  }
+ },
+ "_comment": "나라장터 사전규격 실제 응답(2026-12-14) 1건. 담당자 이름·전화는 지움"
+}

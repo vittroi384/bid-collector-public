@@ -1,0 +1,38 @@
+{
+ "INFO": {
+  "resultCode": "INFO-000",
+  "resultMgs": "정상 처리되었습니다",
+  "title": "한국콘텐츠진흥원 게시판 Open API",
+  "boardTitle": "지원사업",
+  "pageNo": 1,
+  "numOfRows": 2,
+  "listCount": 2,
+  "list": [
+   {
+    "rnum": 1,
+    "title": "(가칭)대한민국 게임박물관 조성사업 간접보조사업자(운영사업자) 모집 공...",
+    "intcNoSeq": "3-26-D00034-009",
+    "cate": "모집공고",
+    "hit": 26493,
+    "regDt": "20261028",
+    "link": "www.kocca.kr/kocca/pims/view.do?intcNo=326D00034009&menuNo=204104",
+    "startDt": "20261028",
+    "endDt": "20270118",
+    "content": "공고 개요:ㅇ (공모명) (가칭)대한민국 게임박물관 조성 사업 간접보조사업자(운영사업자) 모집공모\r\nㅇ (공모목적) 본 과업을 완수할 역량 있는 우수 간접보조사업자(운영사업자) 모집·선정"
+   },
+   {
+    "rnum": 2,
+    "title": "[수정/상시공고] 2026년 글로벌게임허브센터 신규 입주기업 추가모집(...",
+    "intcNoSeq": "3-26-D00034-004",
+    "cate": "모집공고",
+    "hit": 80563,
+    "regDt": "20260410",
+    "link": "www.kocca.kr/kocca/pims/view.do?intcNo=326D00034004&menuNo=204104",
+    "startDt": "20260427",
+    "endDt": "20261231",
+    "content": "모집개요:ㅇ 목적\r\n   - 글로벌 게임시장 진출 잠재력이 있는 우수 중소 게임기업의 발굴 및 육성"
+   }
+  ]
+ },
+ "_comment": "KOCCA 실제 응답(2026-12-14, 2건). content 는 앞 두 줄만 남김"
+}

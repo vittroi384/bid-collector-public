@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: bid-collector
+  datasource:
+    url: ${BID_DB_URL:jdbc:postgresql://localhost:54329/bid}
+    username: ${BID_DB_USER:bid}
+    password: ${BID_DB_PASSWORD:bid-local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # 표는 Flyway 만 만든다. JPA 가 몰래 바꾸지 않게
+  flyway:
+    enabled: true
+
+bid:
+  zone: Asia/Seoul
+  collect:
+    cron: "0 0 0/6 * * *"            # 6시간마다 (0·6·12·18시)
+    first-lookback-days: 7           # 처음 돌 때 며칠 전부터 모을지
+    overlap-minutes: 60              # 직전 구간과 겹쳐 받기 (경계에서 빠지는 공고 방지, 중복은 DB 가 막음)
+  ocr:                               # 그림 속 마감일 읽기(Tesseract). 명령이 없으면 OCR 만 꺼지고 수집은 그대로
+    command: ${BID_OCR_COMMAND:tesseract}
+    tessdata: ${BID_OCR_TESSDATA:}   # 비우면 Tesseract 기본 위치(TESSDATA_PREFIX)
+  gwedu:                             # 강원 교육청 게시판(docs/edu-boards.md). 6개월 넘게 새 글이 없는 교육지원청은 건너뜀, 이름을 빼면 다시 받음
+    skip: [홍천, 정선, 양구]
+  keys:                              # 키는 환경 변수로만. 비어 있으면 그 출처는 건너뜀
+    data-go-kr: ${BID_DATA_GO_KR_KEY:}
+    bizinfo: ${BID_BIZINFO_KEY:}
+    kocca: ${BID_KOCCA_KEY:}
+  metrics:
+    token: ${BID_METRICS_TOKEN:}     # 도커 안 VictoriaMetrics 가 /actuator/prometheus 를 긁을 때 쓰는 토큰(비우면 이 컴퓨터 안·관리자만)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus   # prometheus 는 SecurityConfig 에서 이 컴퓨터 안·관리자·토큰만
+  metrics:
+    tags:
+      application: bid-collector

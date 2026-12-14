@@ -1,0 +1,10 @@
+# 긁을 대상. %{...} 는 VictoriaMetrics 가 컨테이너 환경 변수로 바꿔 넣는다
+global:
+  scrape_interval: 30s
+scrape_configs:
+  - job_name: bid-collector
+    metrics_path: /actuator/prometheus
+    authorization:
+      credentials: '%{BID_METRICS_TOKEN}'   # 앱의 BID_METRICS_TOKEN 과 같아야 한다(Bearer)
+    static_configs:
+      - targets: ['host.docker.internal:%{BID_APP_PORT}']

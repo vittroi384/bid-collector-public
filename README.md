@@ -1,0 +1,99 @@
+# 아코스쿨 영업관리 — 입찰·지원사업 공고 수집과 영업 진행 관리 (v4.0)
+
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Flyway](https://img.shields.io/badge/Flyway-CC0200?logo=flyway&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-VictoriaMetrics-F46800?logo=grafana&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-EC2%20%C2%B7%20S3-FF9900?logo=amazonwebservices&logoColor=white)
+
+공공 API와 기관 게시판 12곳의 **입찰·지원사업 공고를 모아 → 정제·분류하고 → 회사 관련 공고만 추천순으로 보여 주고 → 영업 진행(관심 → 검토 → 제출 → 수주)까지** 관리하는 사내 영업관리 시스템입니다.
+2026년 5월부터 영업팀이 쓰던 Apps Script 수집기(v1.0~v2.0)를 GCP(v3.0)와 AWS 통합(v3.x)을 거쳐 v4.0에서 Spring Boot로 다시 만들었습니다.
+
+공개판입니다. 회사 영업 기준(키워드 목록·추천 가중치)은 예시 값으로 바꿨고, 실제 응답 시험 자료의 담당자 연락처는 지웠습니다.
+
+## 스크린샷
+
+| | |
+|---|---|
+| **공고 목록** — 회사 관련만 기본, 강원제한·소액수의·강원교육 표시, 추천순 ![공고](assets/notices.png) | **공고 상세** — 마감·금액·첨부·같은 공고 다른 출처, 오른쪽 영업 진행 ![상세](assets/detail.png) |
+| **파이프라인** — 관심 → 검토중 → 제출 → 수주/탈락/포기 ![파이프라인](assets/board.png) | **일정** — 마감·제출 달력, .ics 내려받기 ![일정](assets/calendar.png) |
+| **수집 현황** — 출처별 상태·건수·마지막 성공 ![수집](assets/collect.png) | **모바일** — 375px 하단 탭 구성 ![모바일](assets/mobile.png) |
+
+> 공고 그림은 공개된 공공 공고이고, 파이프라인·상세의 영업 기록은 예시 데이터입니다.
+
+## 주요 기능
+
+- **수집 12곳**: 나라장터 입찰(용역·물품·공사·외자)·사전규격·낙찰, 기업마당, 보조금24, 국고보조 공모, K-Startup, KOCCA, 과기정통부, 강원도청, 강원테크노파크, 강원 교육지원청 게시판
+- **정제**: 출처마다 다른 필드·날짜 형식을 한 형식으로, 제외 키워드·분야 키워드로 분류, 강원 지역제한·소액수의·강원 교육기관 표시
+- **회사 관련만 기본**: 분야 키워드가 있거나 강원 관련인 공고만 목록·통계·엑셀·달력에 기본 표시, 스위치로 전체 보기
+- **중복 정리**: 나라장터 차수 통합(정정·취소 표시), 사전규격 ↔ 본공고 연결, 출처가 다른 같은 공고 묶기
+- **마감일 보완**: API에 마감이 없으면 상세 페이지·한글(hwpx)·PDF 첨부에서 접수 마감을 찾고, 그림뿐인 공고는 OCR 후 "마감 확인 필요" 표시
+- **영업 진행**: 관심 등록, 단계 이동(끌어 놓기·메뉴), 담당자, 메모, 써 낸 금액, 이력, 수주율
+- **일정·저장 검색·엑셀**: 마감 달력(.ics), 조건 저장과 새 공고 수, 지금 조건 그대로 엑셀
+- **기관 페이지**: 기관별 공고·낙찰 이력
+- **키워드 관리**: 화면에서 키워드 추가·삭제 후 기존 공고 다시 분류
+- **운영**: 출처별 실행 기록, 수집 실패 알림 띠, 활동 기록, Prometheus 지표 + VictoriaMetrics·Grafana 대시보드
+- **화면**: 직접 만든 HTML/JS(프레임워크 없음), 토스 느낌 UI, three.js 3D 장면(공용 렌더러 하나, 화면 밖이면 멈춤, 움직임 줄이기 설정 존중), PC·태블릿·모바일 대응
+
+## 아키텍처
+
+```
+[스케줄러 · 지금 수집]
+   └─ 출처별 Collector (출처마다 따로 실행·기록)
+        ├─ 공공데이터포털 API ─ 나라장터 입찰·사전규격·낙찰, 보조금24, 국고보조, K-Startup
+        ├─ 기업마당 · KOCCA API
+        └─ 게시판(robots 확인, 1초 간격) ─ 과기정통부, 강원도청, 강원TP, 교육지원청
+            └─ 상세·첨부(hwpx·PDF) → 마감 추출 → (그림이면) OCR
+   → NoticeDraft (한 형식) → 키워드 분류 · 표시 → PostgreSQL (출처+공고키 유일)
+   → 연결 정리: 차수 통합 · 사전규격 연결 · 같은 공고 묶기
+
+[브라우저] ─ 세션 로그인·CSRF ─ Spring MVC API ─ 공고·영업·일정·통계·키워드·수집·활동
+[지표] /actuator/prometheus → VictoriaMetrics → Grafana
+
+배포: AWS EC2 한 대 · Docker Compose(앱 + PostgreSQL + Caddy) · 백업 S3
+```
+
+## 설계 결정
+
+| 영역 | 결정 |
+|---|---|
+| 수집 단위 | 출처마다 트랜잭션·실행 기록을 따로 둠 → 한 곳 장애가 다른 곳을 막지 않고, 실패한 출처는 다음 실행에서 그 구간을 다시 받음(겹침 60분) |
+| 멱등 적재 | `(source, source_key)` 유일 키로 upsert → 같은 구간을 다시 받아도 한 건 |
+| 키 인코딩 | 공공데이터포털 키의 `+ / =` 를 값으로 인코딩(그대로 보내면 '등록되지 않은 키') |
+| 나라장터 조회 구간 | 명세는 7일 이내지만 정확히 7일도 거부되는 것을 실측 → 6일씩 나눠 조회 |
+| 관련 공고 정의 | 한 곳(`Relevance`)에 두고 목록·통계·엑셀·저장 검색·달력이 같이 씀 |
+| 같은 공고 묶기 | 제목 유사도 0.8 + 기관 겹침 + 마감 36시간 이내로 보수적으로 → 잘못 묶어 숨기는 것보다 두 번 보이는 쪽을 택함 |
+| 수집 예절 | robots.txt 확인, 사이트당 1초 이상 간격. 자동 수집이 막힌 학교장터는 수집하지 않고 바로 가기만 둠 |
+| 개인정보 | 낙찰 응답의 대표자·전화·주소는 저장 전에 제거 |
+| 스키마 | Flyway 마이그레이션, 키워드도 마이그레이션으로 시작값을 넣고 이후는 화면에서 관리 |
+
+## 시험
+
+- 자동 시험 285개: 단위 시험 + Testcontainers(PostgreSQL) 통합 시험
+- 출처 응답은 실제 호출로 받은 응답을 시험 자료로 사용
+- `./gradlew liveCheck` — 실제 API로 한 번 수집해 출처별 결과 표를 만드는 점검(평소 시험에서는 제외)
+
+## 실행
+
+```bash
+docker compose up -d                 # 로컬 PostgreSQL (127.0.0.1:54329)
+export BID_DATA_GO_KR_KEY=...        # 공공데이터포털 키 (키 파일은 저장소 밖에 둠)
+export BID_KOCCA_KEY=...
+export BID_ADMIN_USERNAME=admin BID_ADMIN_PASSWORD=...   # 첫 관리자
+./gradlew bootRun                    # http://localhost:8080
+```
+
+- OCR(선택): `BID_OCR_COMMAND`(tesseract 경로), `BID_OCR_TESSDATA`. 없으면 OCR 없이 동작
+- 모니터링(선택): `monitoring/docker-compose.yml` — VictoriaMetrics + Grafana
+
+## 버전
+
+| 버전 | 시기 | 구성 |
+|---|---|---|
+| v1.0 → v2.0 | 2026.05~ | Google Apps Script + 시트 + Looker Studio, 6개 출처 |
+| v3.0 | | GCP Cloud Run(수집) + BigQuery(적재) |
+| v3.x | 2026.09~10 | 비용·관리 통합을 위해 강사관리 시스템과 같은 AWS EC2로 이전 |
+| v4.0 | 2026.12 | Spring Boot 재구축, 출처 12곳, 영업관리 화면 |

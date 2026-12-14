@@ -1,0 +1,38 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "00",
+   "resultMsg": "NORMAL SERVICE"
+  },
+  "body": {
+   "pageNo": 1,
+   "totalCount": 212459,
+   "items": {
+    "item": [
+     {
+      "BSNSYEAR": "<![CDATA[2026]]>",
+      "DTLBZ_DDTLBZ_ID": "<![CDATA[20060337131031210001]]>",
+      "DDTLBZ_ID": "<![CDATA[20260720000003861210]]>",
+      "DTLBZ_ID": "<![CDATA[20060337131031210001]]>",
+      "PBLANC_NM": "<![CDATA[해외조달시장 진출 맞춤형 종합지원사업(상반기)]]>",
+      "DDTLBZ_NM": "<![CDATA[2026년 해외조달시장 진출 맞춤형 종합지원사업]]>",
+      "JRSD_NM": "<![CDATA[조달청]]>",
+      "CTPRVN_NM": "<![CDATA[부산광역시]]>",
+      "SIGNGU_NM": "<![CDATA[영도구]]>",
+      "PBLANC_BEGIN_DE": "<![CDATA[20251230]]>",
+      "PBLANC_END_DE": "<![CDATA[20260206]]>",
+      "RCEPT_BEGIN_DE": "<![CDATA[20260115]]>",
+      "RCEPT_END_DE": "<![CDATA[20260206]]>",
+      "PBLANC_UPDT_DT": "<![CDATA[20260504]]>",
+      "PBLANC_POPUP_URL": "<![CDATA[https://www.bojo.go.kr/bojo.do?popShareUrl=/ia/getIA005100Popup.do?&bsnsyear=&wdrLcgvCode=&labSfrndCode=&manageBsnsId=&nttId=202600000570280400001B&pid=POPUP&title=%EA%B3%B5%EB%AA%A8%EC%A0%95%EB%B3%B4]]>",
+      "SPORT_BGAMT": "<![CDATA[1800000000]]>",
+      "GOVSUBY": "<![CDATA[17000000]]>",
+      "CMMN_ATRB_NM": "<![CDATA[[\"14.산업/에너지지원 서비스\",\"소기업\",\"소상공업(자영업)\",\"중기업\"]]]>"
+     }
+    ]
+   },
+   "numOfRows": 1
+  }
+ },
+ "_comment": "기획예산처 실제 응답(2026-12-14) 1행. 필드는 쓰는 것만 남기고 수행기관명·긴 설명 글은 지움"
+}

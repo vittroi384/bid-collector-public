@@ -1,0 +1,52 @@
+# 입찰공고 수집기 감시(로컬·서버 공통): VictoriaMetrics(지표 저장) + Grafana(대시보드). LocalConvert 구성을 줄여 씀.
+# 켜기:  BID_METRICS_TOKEN=... GRAFANA_ADMIN_PASSWORD=... docker compose -f monitoring/docker-compose.yml up -d
+#  - 앱도 같은 BID_METRICS_TOKEN 으로 켜야 /actuator/prometheus 를 긁을 수 있다(앱 쪽 ops.MetricsAccess)
+#  - 앱 포트가 8080 이 아니면 BID_APP_PORT 로(예: 8092)
+# 포트는 모두 127.0.0.1 에만 연다(바깥 공개 안 함). 서버에서는 SSH 터널로 본다.
+name: bid-monitoring
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.155.0
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=90d
+      - -promscrape.config=/etc/vm/scrape.yml
+      - -promscrape.configCheckInterval=30s
+      - -memory.allowedPercent=40
+    environment:
+      BID_APP_PORT: ${BID_APP_PORT:-8080}
+      BID_METRICS_TOKEN: ${BID_METRICS_TOKEN:?BID_METRICS_TOKEN 필요(앱과 같은 값)}
+    volumes: [vm-data:/storage, ./vm/scrape.yml:/etc/vm/scrape.yml:ro]
+    ports: ['127.0.0.1:8429:8428']   # LocalConvert 의 8428 과 겹치지 않게
+    extra_hosts: ['host.docker.internal:host-gateway']   # 리눅스 도커는 이 이름을 기본으로 만들지 않는다
+    restart: unless-stopped
+    deploy: { resources: { limits: { memory: 512m } } }
+
+  grafana:
+    image: grafana/grafana:13.2.4
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD 필요}
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_USERS_DEFAULT_LANGUAGE: ko-KR
+      GF_PLUGINS_PREINSTALL: ''
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/bid-collector.json
+      GOMEMLIMIT: 400MiB
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    ports: ['127.0.0.1:3003:3000']   # LocalConvert 의 3002 와 겹치지 않게
+    depends_on: [victoriametrics]
+    restart: unless-stopped
+    deploy: { resources: { limits: { memory: 512m } } }
+
+volumes:
+  vm-data: {}
+  grafana-data: {}

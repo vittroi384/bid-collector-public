@@ -1,0 +1,69 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "00",
+   "resultMsg": "정상"
+  },
+  "body": {
+   "items": [
+    {
+     "bidNtceNo": "R26BK01875164",
+     "bidNtceOrd": "000",
+     "bidClsfcNo": "1",
+     "rbidNo": "000",
+     "ntceDivCd": "통050001",
+     "bidNtceNm": "예산종합운동장 냉난방기 구매",
+     "prtcptCnum": "2",
+     "bidwinnrNm": "(주)제일설비",
+     "bidwinnrBizno": "1998701974",
+     "sucsfbidAmt": "57380500",
+     "sucsfbidRate": "88.653",
+     "rlOpengDt": "2026-12-11 00:06:49",
+     "dminsttCd": "4610000",
+     "dminsttNm": "충청남도 예산군",
+     "rgstDt": "2026-12-11 00:08:42",
+     "fnlSucsfDate": "2026-12-11"
+    },
+    {
+     "bidNtceNo": "R26BK01842835",
+     "bidNtceOrd": "000",
+     "bidClsfcNo": "1",
+     "rbidNo": "000",
+     "ntceDivCd": "통050001",
+     "bidNtceNm": "2027년 울산도서관 일반잡지 구독",
+     "prtcptCnum": "7",
+     "bidwinnrNm": "책방아닛짜",
+     "bidwinnrBizno": "5229002023",
+     "sucsfbidAmt": "25065171",
+     "sucsfbidRate": "90.002",
+     "rlOpengDt": "2026-11-26 13:25:31",
+     "dminsttCd": "6310000",
+     "dminsttNm": "울산광역시",
+     "rgstDt": "2026-12-11 07:08:33",
+     "fnlSucsfDate": "2026-12-11"
+    },
+    {
+     "bidNtceNo": "R26BK01854601",
+     "bidNtceOrd": "000",
+     "bidClsfcNo": "1",
+     "rbidNo": "000",
+     "ntceDivCd": "통050001",
+     "bidNtceNm": "보건환경연구원 2027년도 고순도가스 구매 단가계약",
+     "prtcptCnum": "10",
+     "bidwinnrNm": "에스앤디주식회사",
+     "bidwinnrBizno": "8788801152",
+     "sucsfbidAmt": "3054560",
+     "sucsfbidRate": "84.254",
+     "rlOpengDt": "2026-12-03 11:01:24",
+     "dminsttCd": "6310000",
+     "dminsttNm": "울산광역시",
+     "rgstDt": "2026-12-11 07:23:39",
+     "fnlSucsfDate": "2026-12-11"
+    }
+   ],
+   "numOfRows": 3,
+   "pageNo": 1,
+   "totalCount": 369
+  }
+ }
+}

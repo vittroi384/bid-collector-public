@@ -1,0 +1,60 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "00",
+   "resultMsg": "NORMAL_SERVICE"
+  },
+  "body": {
+   "items": {
+    "item": [
+     {
+      "pblancNm": "2027년 제조기반기업 공정자동화 구축 지원사업 공고",
+      "pblancUrl": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128359",
+      "pblancId": "PBLN_000000000128359",
+      "jrsdInsttNm": "중소벤처기업부",
+      "excInsttNm": "한국생산기술연구원",
+      "bsnsSumryCn": "<p>「2027년도 제조기반기업 공정자동화 구축 지원사업」의 지원계획을 다음과 같이 공고하오니, 동 사업 참여를 희망하는 기업은 다음 안내에 따라 신청하시기 바랍니다.</p><p><br></p><p style=\"line-height: 1.8;\">☞&nbsp;도입기업-공급기업 컨소시엄</p><p style=\"line-height: 1.8;\">- (도입기업) 국내 제조기업 중 「중소기업기본법」 제2조에 따른 중소기업자 범위에 포함되는 기업</p><div style=\"line-height: 1.8;\">-&nbsp;(공급기업) 제조현장 공정효율화 및 자동화솔루션을 제공하는 기업</div><p><br></p><p style=\"line-height: 1.8;\">☞&nbsp;과제당 총 사업비의 50% 이내(최대 9.5천만원) 지원</p><p style=\"line-height: 1.8;\">- 중소제조기업의 생산설비 디지털화 및 제조데이터 확보를 위한 신규 자동화 설비 구축과 기존 설비 고도화 지원(H/W 구축 지원)</p>",
+      "pldirSportRealmLclasCodeNm": "기술",
+      "creatPnttm": "2026-12-11 13:30:59",
+      "reqstBeginEndDe": "2026-12-11 ~ 2027-01-21",
+      "updtPnttm": "2026-12-11 14:09:42",
+      "trgetNm": "중소기업",
+      "inqireCo": 13306,
+      "flpthNm": "https://www.bizinfo.go.kr/cmm/fms/getImageFile.do?atchFileId=FILE_000000000782215&fileSn=0&downloadToken=eyJhbGciOiJIUzI1NiJ9.eyJwdXJwb3NlIjoiZmlsZV9kb3dubG9hZCIsImlhdCI6MTc5NzIxMjg2OSwiYXRjaEZpbGVJZCI6IkZJTEVfMDAwMDAwMDAwNzgyMjE1IiwiZmlsZVNuIjoiMCJ9.pnWq4McqTT0dJvyysF_2iSi90uBLjHDxzaHWtrq84Pk",
+      "fileNm": "중기부_공고_제2026-663호__2027년_제조기반기업_공정자동화_구축_지원사업_공고(안).hwpx",
+      "printFlpthNm": "https://www.bizinfo.go.kr/cmm/fms/getImageFile.do?atchFileId=FILE_000000000782214&fileSn=0&downloadToken=eyJhbGciOiJIUzI1NiJ9.eyJwdXJwb3NlIjoiZmlsZV9kb3dubG9hZCIsImlhdCI6MTc5NzIxMjg2OSwiYXRjaEZpbGVJZCI6IkZJTEVfMDAwMDAwMDAwNzgyMjE0IiwiZmlsZVNuIjoiMCJ9.vQAeX1vp3XffqbmbqPqQo4UmifmO5n5zBpvA1kq_LXU",
+      "printFileNm": "중기부_공고_제2026-663호__2027년_제조기반기업_공정자동화_구축_지원사업_공고(안).pdf",
+      "hashtags": "기술,경영,서울,부산,대구,인천,전남광주,대전,울산,세종,경기,강원,충북,충남,전북,경북,경남,제주,2026,중소벤처기업부,한국생산기술연구원,국가뿌리산업진흥센터,컨소시엄,제조기업,제조기반기업,공정자동화,자동화솔루션,생산설비,디지털화,제조데이터,신규자동화설비,자동화,설비고도화,H/W",
+      "reqstMthPapersCn": "온라인 접수 (스마트공장 사업관리 시스템)",
+      "rceptEngnHmpgUrl": "https://www.smart-factory.kr/"
+     },
+     {
+      "pblancNm": "2027년 로봇활용 제조혁신 지원사업 공고",
+      "pblancUrl": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128358",
+      "pblancId": "PBLN_000000000128358",
+      "jrsdInsttNm": "중소벤처기업부",
+      "excInsttNm": "한국로봇산업진흥원",
+      "bsnsSumryCn": "<p>「2027년도 로봇활용 제조혁신 지원사업」을 다음과 같이 공고하오니, 동 사업 참여를 희망하는 기업은 다음 안내에 따라 신청하시기 바랍니다.</p><div><br></div><div style=\"line-height: 1.8;\">☞&nbsp;도입기업-공급기업 컨소시엄</div><div><div style=\"line-height: 1.8;\">- (도입기업) 국내 제조기업 중「중소기업기본법」에 따른 중소기업 및「중견기업 성장촉진 및 경쟁력 강화에 관한 특별법」에 따른 중견기업</div><div style=\"line-height: 1.8;\">- (공급기업) 로봇자동화시스템 솔루션 보유기업(로봇 SI기업)으로서 스마트공장 사업관리시스템의 ‘공급기업 Pool’에 등록된 기업</div></div><div><br></div><div style=\"line-height: 1.8;\">☞&nbsp;제조공정의 로봇자동화시스템 도입, 엔지니어링 컨설팅 및 안전 컨설팅 등 패키지 지원</div><div style=\"line-height: 1.8;\">-&nbsp;과제당 총 사업비의 50%(최대 2.5억원) 지원</div>",
+      "pldirSportRealmLclasCodeNm": "기술",
+      "creatPnttm": "2026-12-11 13:17:30",
+      "reqstBeginEndDe": "2026-12-11 ~ 2027-01-21",
+      "updtPnttm": "2026-12-11 14:09:42",
+      "trgetNm": "중소기업",
+      "inqireCo": 11204,
+      "flpthNm": "https://www.bizinfo.go.kr/cmm/fms/getImageFile.do?atchFileId=FILE_000000000782213&fileSn=1&downloadToken=eyJhbGciOiJIUzI1NiJ9.eyJwdXJwb3NlIjoiZmlsZV9kb3dubG9hZCIsImlhdCI6MTc5NzIxMjg2OSwiYXRjaEZpbGVJZCI6IkZJTEVfMDAwMDAwMDAwNzgyMjEzIiwiZmlsZVNuIjoiMSJ9.Kn-trAKzDrbfUm5IgjEhxTh__nibQ8ypM0P3rImBdNg",
+      "fileNm": "중기부_공고_제2026_662호_2027년_로봇활용_제조혁신_지원사업_공고안.hwpx",
+      "printFlpthNm": "https://www.bizinfo.go.kr/cmm/fms/getImageFile.do?atchFileId=FILE_000000000782212&fileSn=1&downloadToken=eyJhbGciOiJIUzI1NiJ9.eyJwdXJwb3NlIjoiZmlsZV9kb3dubG9hZCIsImlhdCI6MTc5NzIxMjg2OSwiYXRjaEZpbGVJZCI6IkZJTEVfMDAwMDAwMDAwNzgyMjEyIiwiZmlsZVNuIjoiMSJ9.L26fjwW1-QNYTMlaPleJu3rzl3peWDj_m7rbp74teRk",
+      "printFileNm": "중기부_공고_제2026_662호_2027년_로봇활용_제조혁신_지원사업_공고안.pdf",
+      "hashtags": "기술,서울,부산,대구,인천,전남광주,대전,울산,세종,경기,강원,충북,충남,전북,경북,경남,제주,엔지니어링컨설팅,로봇활용제조혁신,한국AIㆍ로봇산업협회,2026,안전컨설팅,로봇자동화시스템,로봇활용,한국로봇산업진흥원,한국생산기술연구원,로봇,제조기업,컨설팅,중소벤처기업부,중견기업,중소기업",
+      "reqstMthPapersCn": "온라인 접수 (스마트공장 사업관리시스템)",
+      "rceptEngnHmpgUrl": "https://www.smart-factory.kr/"
+     }
+    ]
+   },
+   "numOfRows": 2,
+   "pageNo": 1,
+   "totalCount": 1053
+  }
+ },
+ "_comment": "기업마당 data.go.kr 실제 응답(pblancBsnsService, 2026-12-14). 문의처 필드(refrncNm)는 지움"
+}

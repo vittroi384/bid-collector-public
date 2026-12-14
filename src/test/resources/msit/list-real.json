@@ -1,0 +1,52 @@
+{
+ "response": [
+  {
+   "header": {
+    "resultCode": "00",
+    "resultMsg": "NORMAL_CODE"
+   }
+  },
+  {
+   "body": {
+    "pageNo": "1",
+    "totalCount": 4288,
+    "items": [
+     {
+      "item": {
+       "deptName": "과학기술인공지능혁신과",
+       "pressDt": "2026-12-11",
+       "subject": "「AI Co-Scientist Challenge Korea 2027」 대회 공고",
+       "viewUrl": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=311&mPid=121&bbsSeqNo=100&nttSeqNo=3186922",
+       "files": [
+        {
+         "file": {
+          "fileName": "AI Co-Scientist Challenge Korea 2027 경진대회 공고.hwpx",
+          "fileUrl": "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=55900&fileOrd=1"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "item": {
+       "deptName": "정보통신산업기반과",
+       "pressDt": "2026-12-11",
+       "subject": "2027년 「ICT 학점연계 프로젝트 인턴십」 사업 공고",
+       "viewUrl": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=311&mPid=121&bbsSeqNo=100&nttSeqNo=3186920",
+       "files": [
+        {
+         "file": {
+          "fileName": "2027년 ICT 학점연계 프로젝트 인턴십 사업 공고문.hwpx",
+          "fileUrl": "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=55844&fileOrd=1"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "numOfRows": 10
+   }
+  }
+ ],
+ "_comment": "과기정통부 실제 응답(2026-12-14) 앞 2건. 담당자 이름·전화는 지우고 첨부는 1개만 남김"
+}

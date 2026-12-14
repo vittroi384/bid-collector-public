@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>로그인 · 아코스쿨 영업관리</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body>
+  <div class="login">
+    <section class="hero" id="hero" aria-hidden="true">
+      <div class="copy">
+        <h1>공고는 모아 두고,<br>수주까지 같이 챙겨요</h1>
+        <p>나라장터·기업마당·강원 공고를 한곳에서 보고 영업 진행을 관리해요</p>
+      </div>
+    </section>
+    <section class="form-side">
+      <form id="loginForm" novalidate>
+        <div class="brand" style="padding:0 0 8px"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="/vendor/lucide/sprite.svg#i-sparkles"></use></svg></span>아코스쿨 영업관리</div>
+        <h2>로그인해 주세요</h2>
+        <p class="sub" id="again" hidden style="font-size:14px;margin-top:-8px">로그인이 풀렸어요. 다시 로그인하면 보던 화면으로 돌아가요</p>
+        <div class="field">
+          <label for="username">아이디</label>
+          <input class="input" id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="password">비밀번호</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn primary lg block" type="submit" id="submit">로그인</button>
+        <p class="muted" style="font-size:13px">계정은 관리자가 만들어 드려요</p>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

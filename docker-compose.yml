@@ -1,0 +1,14 @@
+# 로컬 개발용 DB. 운영 배포 구성은 5단계에서 따로
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bid
+      POSTGRES_USER: bid
+      POSTGRES_PASSWORD: bid-local
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - bid-db:/var/lib/postgresql/data
+volumes:
+  bid-db:

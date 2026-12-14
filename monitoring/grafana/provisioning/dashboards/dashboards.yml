@@ -1,0 +1,12 @@
+# 대시보드는 monitoring/grafana/dashboards/*.json 이 원본. 화면에서 고쳐도 저장되지 않는다(파일을 고친다)
+apiVersion: 1
+providers:
+  - name: bid-collector
+    folder: 입찰공고 수집기
+    folderUid: bid-collector
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

@@ -1,0 +1,69 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "00",
+   "resultMsg": "정상"
+  },
+  "body": {
+   "items": [
+    {
+     "bidNtceNo": "R26BK01853076",
+     "bidNtceOrd": "000",
+     "bidClsfcNo": "0",
+     "rbidNo": "000",
+     "ntceDivCd": "통050001",
+     "bidNtceNm": "2027년 광주과학기술원 사업장(의료)폐기물 처리용역",
+     "prtcptCnum": "8",
+     "bidwinnrNm": "(주)삼우",
+     "bidwinnrBizno": "3058139262",
+     "sucsfbidAmt": "93353770",
+     "sucsfbidRate": "86.58",
+     "rlOpengDt": "2026-12-02 11:37:28",
+     "dminsttCd": "B550935",
+     "dminsttNm": "광주과학기술원",
+     "rgstDt": "2026-12-11 06:39:17",
+     "fnlSucsfDate": "2026-12-11"
+    },
+    {
+     "bidNtceNo": "R26BK01858420",
+     "bidNtceOrd": "000",
+     "bidClsfcNo": "0",
+     "rbidNo": "000",
+     "ntceDivCd": "통050001",
+     "bidNtceNm": "2027년 광진구시설관리공단 셔틀버스 운행 및 관리용역 통합발주",
+     "prtcptCnum": "5",
+     "bidwinnrNm": "주식회사 태양고속관광",
+     "bidwinnrBizno": "1888700897",
+     "sucsfbidAmt": "362486000",
+     "sucsfbidRate": "87.941",
+     "rlOpengDt": "2026-12-04 11:08:29",
+     "dminsttCd": "Z008580",
+     "dminsttNm": "서울특별시광진구시설관리공단",
+     "rgstDt": "2026-12-11 07:08:20",
+     "fnlSucsfDate": "2026-12-11"
+    },
+    {
+     "bidNtceNo": "R26BK01822464",
+     "bidNtceOrd": "000",
+     "bidClsfcNo": "1",
+     "rbidNo": "000",
+     "ntceDivCd": "통050001",
+     "bidNtceNm": "’27년 위치추적장치 탐지 전문업체 용역",
+     "prtcptCnum": "2",
+     "bidwinnrNm": "주식회사 부한",
+     "bidwinnrBizno": "1058782782",
+     "sucsfbidAmt": "270000000",
+     "sucsfbidRate": "",
+     "rlOpengDt": "2026-12-10 10:35:15",
+     "dminsttCd": "1320000",
+     "dminsttNm": "경찰청",
+     "rgstDt": "2026-12-11 07:10:54",
+     "fnlSucsfDate": "2026-12-11"
+    }
+   ],
+   "numOfRows": 3,
+   "pageNo": 1,
+   "totalCount": 703
+  }
+ }
+}

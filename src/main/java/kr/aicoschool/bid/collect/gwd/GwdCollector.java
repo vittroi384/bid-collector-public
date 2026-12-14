@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
 /**
  * 강원특별자치도청 공고/고시 RSS (docs/sources-extra.md C). 키 없음, 늘 켜 둔다.
  * - RSS 1.0(RDF): item 마다 title, link(상대 경로 /portal/bulletin/notification?articleSeq=…), dc:date(YYYY-MM-DD), dc:creator(담당 부서).
- * - 한 번에 최근 20건. 6시간마다 한 번 부르므로 쉼은 필요 없다. User-Agent 는 수집 예절대로.
+ * - 한 번에 최근 20건. 1시간마다 한 번 부르므로 쉼은 필요 없다. User-Agent 는 수집 예절대로.
  * - 관련 없는 고시(도로구역 등)가 많지만 거르기는 키워드 분류(Classifier)에 맡긴다.
  * - 공고 키: link 의 articleSeq 값, 없으면 link 전체.
  * - 마감일은 RSS 에 없다 → link 상세 쪽(robots 허용)의 본문(div.skinTb-conts)에서 읽는다(DetailDeadlines: 새 공고·마감일 없는 공고만).

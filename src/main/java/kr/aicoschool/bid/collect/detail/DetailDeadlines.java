@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 목록에 마감일이 없는 출처(강원테크노파크·강원도청·과기정통부)의 마감일을 상세 쪽에서 채운다.
@@ -24,7 +25,9 @@ import java.util.Map;
  * - 이미 마감일이 저장된 공고는 상세 쪽을 다시 받지 않고 저장된 값을 그대로 넣는다
  *   (Notice.apply 가 받은 값으로 덮어쓰므로 null 을 넣으면 지워진다).
  * - 상세 쪽은 마감일이 아직 없고 게시일이 RECENT(3일) 안인 공고만, 한 번에 MAX_READS 건까지 받는다.
- *   6시간마다 도니 한 공고를 많아야 12번쯤 읽고, 그래도 못 찾으면 더 읽지 않는다(못 읽은 날 다음 번에 다시 해 볼 여유는 남김).
+ *   수집은 1시간마다지만 같은 공고의 상세 쪽은 RETRY(6시간)에 한 번만 다시 읽는다 → 한 공고를 많아야 12번쯤 읽고,
+ *   그래도 못 찾으면 더 읽지 않는다(못 읽은 날 다음 번에 다시 해 볼 여유는 남김).
+ *   마지막으로 읽은 시각은 메모리에만 둔다: 앱을 다시 켜면 한 번 더 읽을 수 있을 뿐이라 저장하지 않는다.
  * - 상세 쪽 하나가 실패해도 그 공고만 마감일 없이 두고 넘어간다(출처 수집은 성공).
  * - 목록 제목이 ".." 로 잘렸으면 상세 쪽의 전체 제목(또는 저장된 전체 제목)을 쓴다.
  */
@@ -35,6 +38,7 @@ public class DetailDeadlines {
 
     static final int MAX_READS = 30;
     static final Duration RECENT = Duration.ofDays(3);
+    static final Duration RETRY = Duration.ofHours(6);
 
     /** 마감일을 OCR 로 찾았다는 표시를 원본(raw) 끝에 남긴다. 화면은 Tags.DEADLINE_CHECK 로 안다. */
     static final String OCR_MARK = "\n<!-- 마감일 출처: 그림 글자 읽기(OCR). 원문 확인 필요 -->";
@@ -58,6 +62,8 @@ public class DetailDeadlines {
     private final NoticeRepository notices;
     private final BidProperties props;
     private final Clock clock;
+    /** (출처:공고키) → 마지막으로 상세 쪽을 읽은 시각. */
+    private final Map<String, Instant> lastRead = new ConcurrentHashMap<>();
 
     public DetailDeadlines(NoticeRepository notices, BidProperties props, Clock clock) {
         this.notices = notices;
@@ -76,6 +82,7 @@ public class DetailDeadlines {
         }
         Instant now = clock.instant();
         Instant recent = now.minus(RECENT);
+        lastRead.values().removeIf(t -> t.isBefore(recent));
         int reads = 0;
         List<NoticeDraft> out = new ArrayList<>(drafts.size());
         // 같은 글이 공지 행과 일반 행에 두 번 나오면 상세 쪽은 한 번만
@@ -97,10 +104,14 @@ public class DetailDeadlines {
             // 제목에 "(~27년 1월 6일 마감)" 처럼 마감이 있으면 상세 쪽을 못 읽을 때 이걸 쓴다
             Instant deadline = DeadlineText.extract(d.title(), posted, props.zone());
             boolean ocr = false;
+            String readKey = d.source() + ":" + d.sourceKey();
+            Instant last = lastRead.get(readKey);
             boolean read = d.detailUrl() != null && reads < MAX_READS
-                    && (d.postedAt() == null || d.postedAt().isAfter(recent));
+                    && (d.postedAt() == null || d.postedAt().isAfter(recent))
+                    && (last == null || !last.plus(RETRY).isAfter(now));
             if (read) {
                 reads++;
+                lastRead.put(readKey, now);
                 try {
                     Detail detail = reader.read(d);
                     if (detail != null) {

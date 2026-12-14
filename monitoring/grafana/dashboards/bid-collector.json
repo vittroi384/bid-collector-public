@@ -405,7 +405,7 @@
     },
     {
       "id": 8,
-      "title": "수집 횟수(6시간마다, 상태별)",
+      "title": "수집 횟수(1시간마다, 상태별)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -424,7 +424,7 @@
             "type": "prometheus",
             "uid": "vm"
           },
-          "expr": "sum by (status) (increase(bid_collect_runs_total[6h]))",
+          "expr": "sum by (status) (increase(bid_collect_runs_total[1h]))",
           "legendFormat": "{{status}}"
         }
       ],
@@ -444,7 +444,7 @@
     },
     {
       "id": 9,
-      "title": "출처별 새로 넣은 공고(6시간마다)",
+      "title": "출처별 새로 넣은 공고(1시간마다)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -463,7 +463,7 @@
             "type": "prometheus",
             "uid": "vm"
           },
-          "expr": "sum by (source) (increase(bid_collect_inserted_total[6h]))",
+          "expr": "sum by (source) (increase(bid_collect_inserted_total[1h]))",
           "legendFormat": "{{source}}"
         }
       ],
@@ -502,7 +502,7 @@
             "type": "prometheus",
             "uid": "vm"
           },
-          "expr": "sum by (source) (increase(bid_collect_duration_seconds_sum[6h])) / clamp_min(sum by (source) (increase(bid_collect_duration_seconds_count[6h])), 1)",
+          "expr": "sum by (source) (increase(bid_collect_duration_seconds_sum[1h])) / clamp_min(sum by (source) (increase(bid_collect_duration_seconds_count[1h])), 1)",
           "legendFormat": "{{source}}"
         }
       ],

@@ -15,7 +15,7 @@ spring:
 bid:
   zone: Asia/Seoul
   collect:
-    cron: "0 0 0/6 * * *"            # 6시간마다 (0·6·12·18시)
+    cron: "0 0 * * * *"              # 1시간마다 정각 (예전 Apps Script 는 실행 제한 때문에 6시간)
     first-lookback-days: 7           # 처음 돌 때 며칠 전부터 모을지
     overlap-minutes: 60              # 직전 구간과 겹쳐 받기 (경계에서 빠지는 공고 방지, 중복은 DB 가 막음)
   ocr:                               # 그림 속 마감일 읽기(Tesseract). 명령이 없으면 OCR 만 꺼지고 수집은 그대로

@@ -31,7 +31,7 @@ import java.util.Map;
  *   asignBdgtAmt(배정예산액), swBizObjYn(Y/N). body.items 는 평평한 배열.
  * - 상세 페이지 주소 필드가 없고, 문서에 나온 주소 규칙도 없어 비워 둔다(규격서 파일 주소 specDocFileUrl1 만 있음).
  * - 공고 키: bfSpecRgstNo 그대로(예 R26BD00314930). 입찰공고의 bfSpecRgstNo 와 같은 값이라 나중에 두 건을 이을 수 있다.
- * - 호출 수: 6시간 구간이면 보통 1쪽(하루 4번 안팎). 한도 1,000번/일.
+ * - 호출 수: 1시간 구간이면 보통 1쪽(하루 24번 안팎). 한도 1,000번/일.
  */
 @Component
 public class G2bPrespecCollector implements SourceCollector {

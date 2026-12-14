@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
  * - 개인정보: 대표자명·주소·전화·담당자(bidwinnrCeoNm·bidwinnrAdrs·bidwinnrTelNo·fnlSucsfCorpOfcl)는 원본에서도 빼고 저장한다.
  *   업체명·사업자번호는 업체 신원이라 남긴다.
  * - 활용신청이 승인 안 된 키면 게이트웨이가 20(접근 거부)·30(등록 안 된 키)을 준다 → 실패가 아니라 "건너뜀"으로 남긴다.
- * - 호출 수: 6시간 구간이면 용역·물품 각 2~3쪽(하루 등록 약 230·120건, 3일 703·369건 기준) → 하루 20번 안팎. 한도 1,000번/일.
+ * - 호출 수: 1시간 구간(겹침 포함 2시간)이면 용역·물품 각 보통 1쪽(하루 등록 약 230·120건, 3일 703·369건 기준) → 하루 50번 안팎. 한도 1,000번/일.
  */
 @Component
 public class G2bAwardCollector implements StoringCollector {

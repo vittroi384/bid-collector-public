@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  * 강원 표시: 합친 행 중 하나라도 시도명(CTPRVN_NM)이 "강원"으로 시작하면. 시도명은 공고 지역이 아니라 수행기관 소재지일 수 있다 [미확인].
  * 금액: 첫 행의 SPORT_BGAMT(지원예산액). 행마다 같은 값인지(사업 전체 예산인지) [미확인].
  *
- * 호출 수: 6시간 구간이면 날짜 1~2개 × 연도 1~2개 × 보통 1쪽. 하루 한도 10,000번.
+ * 호출 수: 1시간 구간이면 날짜 1~2개 × 연도 1~2개 × 보통 1쪽(하루 24~100번). 하루 한도 10,000번.
  */
 @Component
 public class MoefCollector implements SourceCollector {

@@ -29,7 +29,7 @@ import java.util.Map;
 
 /**
  * 과학기술정보통신부 사업공고 (data.go.kr 15074634, msitannouncementinfo/businessAnnouncMentList).
- * - 날짜 필터가 없다 → 최신 글이 앞에 온다고 보고 [미확인] 앞 PAGES 쪽만 읽는다. 6시간에 새 공고가 이보다 많을 일은 없다.
+ * - 날짜 필터가 없다 → 최신 글이 앞에 온다고 보고 [미확인] 앞 PAGES 쪽만 읽는다. 1시간에 새 공고가 이보다 많을 일은 없다.
  * - 마감일·공고번호 필드가 없다. 공고 키는 viewUrl (120자를 넘으면 SHA-256 앞 40자).
  * - 키 파라미터 이름은 명세대로 ServiceKey (대문자 S).
  * - 응답 모양(실제 응답 2026-12-14로 확인): {"response":[{"header":{..}},{"body":{"items":[{"item":{..}}]}}]}.

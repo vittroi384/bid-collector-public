@@ -79,7 +79,7 @@ class DetailDeadlinesTest {
 
     @Test
     void 게시한_지_3일_넘은_공고는_읽지_않는다() {
-        // 마감일을 못 찾은 공고를 끝없이 다시 읽지 않게: 3일(6시간마다면 12번쯤) 지나면 그만
+        // 마감일을 못 찾은 공고를 끝없이 다시 읽지 않게: 3일 지나면 그만(6시간에 한 번이라 12번쯤)
         stored(Notice.from(draft("old", "공고", NOW), NOW));
         details.fill(List.of(draft("d2", "공고", NOW.minus(Duration.ofDays(2)))), reader(new DetailDeadlines.Detail(null, null)));
         assertThat(reads).containsExactly("d2");
@@ -189,5 +189,25 @@ class DetailDeadlinesTest {
         List<NoticeDraft> out = details.fill(List.of(draft("a", "공고", NOW), draft("a", "공고", NOW)),
                 reader(new DetailDeadlines.Detail(null, DEADLINE, true)));
         assertThat(out).allMatch(d -> d.tags().contains(Tags.DEADLINE_CHECK));
+    }
+
+    @Test
+    void 같은_공고의_상세_쪽은_6시간에_한_번만_다시_읽는다() {
+        Instant[] now = {NOW};
+        Clock moving = new Clock() {
+            public ZoneId getZone() { return ZoneId.of("UTC"); }
+            public Clock withZone(ZoneId zone) { return this; }
+            public Instant instant() { return now[0]; }
+        };
+        DetailDeadlines hourly = new DetailDeadlines(repo,
+                new BidProperties(ZoneId.of("Asia/Seoul"), new BidProperties.Collect("", 7, 60), new BidProperties.Keys("", "", "")),
+                moving);
+        stored(Notice.from(draft("a", "공고", NOW), NOW));
+        DetailDeadlines.Reader none = reader(new DetailDeadlines.Detail(null, null));
+        for (int h = 0; h <= 12; h++) {           // 1시간마다 13번 수집
+            now[0] = NOW.plus(Duration.ofHours(h));
+            hourly.fill(List.of(draft("a", "공고", NOW)), none);
+        }
+        assertThat(reads).hasSize(3);             // 0시·6시·12시
     }
 }

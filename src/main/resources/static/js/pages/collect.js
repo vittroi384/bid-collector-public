@@ -13,7 +13,7 @@ export async function render(root, ctx) {
   let poll = null;
   const isAdmin = ctx.me.role === 'ADMIN';
   const runBtn = isAdmin && h('button', { class: 'btn primary', onclick: run }, icon('play', 'sm'), '지금 수집');
-  root.append(pageHead('수집 현황', '6시간마다(0·6·12·18시) 출처를 하나씩 돌아요. 인증키가 없는 출처는 건너뛰어요', runBtn));
+  root.append(pageHead('수집 현황', '1시간마다 정각에 출처를 하나씩 돌아요. 인증키가 없는 출처는 건너뛰어요', runBtn));
   const emptyWrap = h('div', {});
   // 3D 띠: 출처 행성이 핵 둘레를 돈다. 글(출처 표)은 띠 아래에 따로
   const orbitStage = h('div', { class: 'stage orbit-stage', role: 'img' });
@@ -79,7 +79,7 @@ export async function render(root, ctx) {
       runBtn.replaceChildren(icon(st.running ? 'loader-circle' : 'play', 'sm'), st.running ? '수집하고 있어요' : '지금 수집');
     }
     const any = st.sources.some(s => s.last);
-    emptyWrap.replaceChildren(any || st.running ? '' : compactEmpty(isAdmin ? '아직 수집 기록이 없어요. 지금 수집을 누르거나 다음 정기 수집을 기다려 주세요' : '아직 수집 기록이 없어요. 다음 정기 수집(6시간마다)이 돌면 여기에 보여요'));
+    emptyWrap.replaceChildren(any || st.running ? '' : compactEmpty(isAdmin ? '아직 수집 기록이 없어요. 지금 수집을 누르거나 다음 정기 수집을 기다려 주세요' : '아직 수집 기록이 없어요. 다음 정기 수집(1시간마다)이 돌면 여기에 보여요'));
     tbody.replaceChildren(...st.sources.map(row));
     // 메시지가 하나도 없으면 빈 칸을 접는다
     table.classList.toggle('no-msg', ![...tbody.querySelectorAll('td.msg')].some(td => td.textContent));

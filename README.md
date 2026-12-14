@@ -16,6 +16,10 @@
 
 ## 스크린샷
 
+**로그인** — three.js 3D 장면(공용 렌더러 하나, 화면 밖이면 멈춤, 움직임 줄이기 설정 존중) · PC 1440px / 모바일 375px
+
+<img src="assets/login.gif" alt="로그인 화면(PC)" width="70%"> <img src="assets/login-375.gif" alt="로그인 화면(모바일)" width="21%">
+
 | | |
 |---|---|
 | **공고 목록** — 회사 관련만 기본, 강원제한·소액수의·강원교육 표시, 추천순 ![공고](assets/notices.png) | **공고 상세** — 마감·금액·첨부·같은 공고 다른 출처, 오른쪽 영업 진행 ![상세](assets/detail.png) |
@@ -40,6 +44,8 @@
 
 ## 아키텍처
 
+![bid-collector 시스템 아키텍처](assets/architecture.png)
+
 ```
 [스케줄러 · 지금 수집]
    └─ 출처별 Collector (출처마다 따로 실행·기록)
@@ -55,6 +61,25 @@
 
 배포: AWS EC2 한 대 · Docker Compose(앱 + PostgreSQL + Caddy) · 백업 S3
 ```
+
+## 데이터 모델 (ERD)
+
+테이블 11개 · 뷰 1 — 공고(핵심) / 수집·분류 / 연결·낙찰 / 영업 진행 / 계정·운영.
+
+![ERD](assets/erd.png)
+
+- `notice` 가 중심. `(source, source_key)` 유일 키로 upsert, 받은 원본 한 건을 `raw` 로 보관
+- 사전규격 ↔ 본공고는 원본 번호로 만든 **생성 열 2개 + 뷰**(`prespec_link`)로 연결(채우는 코드 없음)
+- 여러 출처 같은 공고 묶음(`notice_dup`)은 수집이 끝날 때마다 통째로 다시 계산
+- 영업 진행은 공고 하나에 딜 하나(`deal.notice_id` 유일), 단계 이력에서 수주율 계산
+
+## 데이터 흐름
+
+수집 한 번이 **구간 계산 → 출처별 fetch → 상세 쪽 마감 보완 → NoticeDraft → 키워드 분류 → upsert → 실행 기록 → 같은 공고 묶기** 순서로 지나갑니다.
+
+![수집 흐름](assets/flow-collect.png)
+
+설계 결정 18건, 데이터 모델·흐름 설명, 배포 구성, 알려진 한계는 [`docs/DESIGN.md`](docs/DESIGN.md) 에 정리했습니다.
 
 ## 설계 결정
 
@@ -97,3 +122,5 @@ export BID_ADMIN_USERNAME=admin BID_ADMIN_PASSWORD=...   # 첫 관리자
 | v3.0 | | GCP Cloud Run(수집) + BigQuery(적재) |
 | v3.x | 2026.09~10 | 비용·관리 통합을 위해 강사관리 시스템과 같은 AWS EC2로 이전 |
 | v4.0 | 2026.12 | Spring Boot 재구축, 출처 12곳, 영업관리 화면 |
+
+그림의 기술 로고는 [Simple Icons](https://simpleicons.org)(CC0), 일반 아이콘은 [Lucide](https://lucide.dev)(ISC)를 썼습니다.

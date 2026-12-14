@@ -28,7 +28,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/** 실제 목록 쪽(2026-12-14)에서 표만 잘라 둔 사본으로 시험한다: src/test/resources/gwtp/. */
+/** 실제 목록 쪽(2026-12-14)에서 표만 잘라 둔 사본으로 테스트한다: src/test/resources/gwtp/. */
 class GwtpCollectorTest {
 
     private final GwtpCollector collector = new GwtpCollector(RestClient.create(),
@@ -162,7 +162,7 @@ class GwtpCollectorTest {
         assertThat(ok.deadlineAt()).isEqualTo(Instant.parse("2027-01-06T08:00:00Z"));
     }
 
-    // ── 본문 그림 OCR (Tesseract 없이 FakeOcr 에 실제 OCR 결과 글을 넣어 시험) ──
+    // ── 본문 그림 OCR (Tesseract 없이 FakeOcr 에 실제 OCR 결과 글을 넣어 테스트) ──
 
     private static String text(String path) throws IOException {
         try (var in = GwtpCollectorTest.class.getResourceAsStream(path)) {

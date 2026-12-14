@@ -6,7 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
-/** 통계 계산(순수 함수, DB 없이 시험). */
+/** 통계 계산(순수 함수, DB 없이 테스트). */
 public final class StatsMath {
 
     public record Change(long dealId, DealStatus to, Instant at) {

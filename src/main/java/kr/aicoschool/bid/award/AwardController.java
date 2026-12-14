@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 낙찰 결과. 기관 페이지(작업자 B)도 쓴다:
+ * 낙찰 결과. 기관 페이지도 쓴다:
  * GET /api/awards?org=기관명&limit=N → [{bidNtceNo, title, organization, winner, amount, rate, bidders, openedAt, ...}]
  */
 @RestController

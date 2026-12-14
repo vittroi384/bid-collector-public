@@ -149,7 +149,7 @@ public class NoticeController {
         return null;
     }
 
-    /** Tags 에 정해 둔 말 전부(출처 작업자가 더하면 자동으로 따라옴). */
+    /** Tags 에 정해 둔 말 전부(출처에서 표시를 더하면 자동으로 따라옴). */
     static List<String> tagWords() {
         return Arrays.stream(Tags.class.getDeclaredFields())
                 .filter(fl -> Modifier.isStatic(fl.getModifiers()) && fl.getType() == String.class)

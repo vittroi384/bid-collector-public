@@ -24,7 +24,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 실제 응답(12-14, 개인정보 필드는 빼고 저장한 것)으로 파싱 시험. 서버는 부르지 않는다. */
+/** 실제 응답(12-14, 개인정보 필드는 빼고 저장한 것)으로 파싱 테스트. 서버는 부르지 않는다. */
 class G2bAwardCollectorTest {
 
     private final G2bAwardCollector collector = new G2bAwardCollector(RestClient.create(), JsonMapper.builder().build(),

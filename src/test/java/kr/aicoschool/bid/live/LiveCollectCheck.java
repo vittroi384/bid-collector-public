@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 /**
  * 진짜 공공 API 로 한 번 수집해 보고 결과를 build/live-report.md 로 남긴다.
- * 평소 시험에서는 빠지고(./gradlew test), ./gradlew liveCheck 로만 돈다. DB 는 일회용(Testcontainers).
+ * 평소 테스트에서는 빠지고(./gradlew test), ./gradlew liveCheck 로만 돈다. DB 는 일회용(Testcontainers).
  * 키는 BID_DATA_GO_KR_KEY, BID_KOCCA_KEY 환경 변수.
  */
 @Tag("live")

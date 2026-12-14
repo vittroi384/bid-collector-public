@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * 엑셀(.xlsx) 내보내기: 공고 목록(화면의 지금 조건 그대로)과 파이프라인.
  * 머리는 한국어, 금액은 숫자(#,##0 원), 날짜는 엑셀 날짜(한국 시각)라 엑셀에서 바로 정렬·합계가 된다.
- * 한 번에 MAX_ROWS 건까지만 담고, 몇 건 중 몇 건인지 "안내" 시트와 응답 머리(X-Total-Count·X-Exported-Count)에 적는다.
+ * 한 번에 MAX_ROWS 건까지만 담고, 몇 건 중 몇 건인지 "안내" 시트와 응답 헤더(X-Total-Count·X-Exported-Count)에 적는다.
  */
 @RestController
 @RequestMapping("/api/export")

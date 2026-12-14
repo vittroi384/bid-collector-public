@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 /**
- * 화면 API 시험의 공통 바탕. 모든 시험 클래스가 같은 설정을 써서 Spring 문맥(과 DB 컨테이너)을 하나만 띄운다.
+ * 화면 API 테스트의 공통 바탕. 모든 테스트 클래스가 같은 설정을 써서 Spring 문맥(과 DB 컨테이너)을 하나만 띄운다.
  * CollectionService 는 가짜로 바꿔 실제 출처를 부르지 않는다(정기 수집도 안 돎).
  */
 @Import(TestcontainersConfiguration.class)

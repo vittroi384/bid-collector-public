@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
  * 강원테크노파크 게시판 (HTML, API·RSS 없음): 모집공고(sub01b)·계약공고(sub01c).
  * - 수집 예절: 목록 첫 쪽만, 쪽 사이 1초 쉼, User-Agent aicoschool-bid-collector/1.0.
  *   robots.txt(2026-12-14)는 /admin_new_sec/, /admsec/, /data/ 만 막는다 → /gwtp/bbsNew_list.php 는 허용.
- * - 선택자는 실제 목록 쪽(2026-12-14)을 보고 정했다(시험 사본: src/test/resources/gwtp). 표 머리(번호·구분·제목·작성자·등록일)의
+ * - 선택자는 실제 목록 쪽(2026-12-14)을 보고 정했다(테스트 사본: src/test/resources/gwtp). 표 머리(번호·구분·제목·작성자·등록일)의
  *   글자로 칸을 찾으므로 칸 순서가 바뀌어도 된다. 표를 못 찾으면 화면이 바뀐 것 → 오류로 남긴다.
  * - 상단 고정 "공지" 행도 공고라 같이 받는다. 같은 글이 공지와 일반 행에 두 번 나오면 키가 같아 한 건이 된다.
  * - 공고 키: "게시판코드-idx". 링크의 bbs_data 는 base64 로 된 "idx=3784&startPage=…&code=sub01b…" 이고,

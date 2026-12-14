@@ -25,7 +25,7 @@ import java.util.Objects;
 /**
  * 기관 페이지: 이 기관(공고기관 또는 수요기관 이름이 같은 것)이 낸 공고와 우리 영업 이력.
  * 이름이 조금만 달라도(띄어쓰기·괄호) 다른 기관으로 본다 [미확인: 기관 코드로 묶기는 출처마다 코드가 달라 보류].
- * 낙찰 이력은 /api/awards (작업자 A) 를 화면이 따로 부른다.
+ * 낙찰 이력은 /api/awards(AwardController) 를 화면이 따로 부른다.
  */
 @RestController
 @RequestMapping("/api/orgs")

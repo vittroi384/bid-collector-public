@@ -22,7 +22,7 @@ public final class Relevance {
     private Relevance() {
     }
 
-    /** 자바에서 같은 판단(시험·화면 밖 계산용). SQL 과 같은 규칙이어야 한다. */
+    /** 자바에서 같은 판단(테스트·화면 밖 계산용). SQL 과 같은 규칙이어야 한다. */
     public static boolean of(boolean excluded, List<String> categories, List<String> tags) {
         return !excluded && (!categories.isEmpty() || tags.stream().anyMatch(TAGS::contains));
     }

@@ -92,7 +92,7 @@ class IngestAndCollectIT {
         }
     }
 
-    /** 시험용 출처: 정해 둔 공고를 주거나 일부러 실패한다. 받은 구간도 기록. */
+    /** 테스트용 출처: 정해 둔 공고를 주거나 일부러 실패한다. 받은 구간도 기록. */
     static class FakeCollector implements SourceCollector {
         final Source source;
         final boolean fail;

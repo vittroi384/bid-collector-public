@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 상세 쪽 글 → 마감 시각. 글 줄은 실제 상세 쪽·첨부 공고문(2026-12-14)에서 그대로 옮긴 것과
- * 작업 요청에 적힌 꼴을 함께 쓴다. 파일 시험은 src/test/resources/{gwtp,msit,gwd}/ 의 실제 쪽 사본.
+ * 작업 요청에 적힌 꼴을 함께 쓴다. 파일 테스트는 src/test/resources/{gwtp,msit,gwd}/ 의 실제 쪽 사본.
  */
 class DeadlineTextTest {
 

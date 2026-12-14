@@ -110,7 +110,7 @@ class GwdCollectorTest {
         assertThat(GwdCollector.hwpxUrl(GwdCollector.page(resource("/gwd/detail-273720.html"), url))).isNull();
     }
 
-    /** 시험용 작은 hwpx: 실제 hwpx 처럼 zip 안에 Contents/sectionN.xml(문단 hp:p, 글 hp:t). */
+    /** 테스트용 작은 hwpx: 실제 hwpx 처럼 zip 안에 Contents/sectionN.xml(문단 hp:p, 글 hp:t). */
     private static byte[] hwpx(java.util.Map<String, String> entries) throws java.io.IOException {
         var out = new java.io.ByteArrayOutputStream();
         try (var zip = new java.util.zip.ZipOutputStream(out)) {

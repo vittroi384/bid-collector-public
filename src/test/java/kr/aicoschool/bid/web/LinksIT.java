@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** 작업자 A: 낙찰 결과, 사전규격 → 본공고, 같은 공고 묶기, 첨부파일 (진짜 PostgreSQL). */
+/** 연결 기능: 낙찰 결과, 사전규격 → 본공고, 같은 공고 묶기, 첨부파일 (진짜 PostgreSQL). */
 class LinksIT extends WebTestBase {
 
     @Autowired AwardStore awards;
@@ -155,7 +155,7 @@ class LinksIT extends WebTestBase {
         mvc.perform(get("/api/notices/" + other).with(as(member)))
                 .andExpect(jsonPath("$.duplicates", hasSize(0)));
 
-        // 창업 지원 공고라 우리 분야가 아님 → 전체 공고 보기로 센다(묶기만 보는 시험)
+        // 창업 지원 공고라 우리 분야가 아님 → 전체 공고 보기로 센다(묶기만 보는 테스트)
         mvc.perform(get("/api/notices").param("relevantOnly", "false").with(as(member))).andExpect(jsonPath("$.total").value(3));
         // 정보가 같으면 출처 순서: 기업마당이 대표
         mvc.perform(get("/api/notices").param("collapseDuplicates", "true").param("relevantOnly", "false").with(as(member)))

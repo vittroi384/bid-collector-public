@@ -36,7 +36,7 @@ class GweduLinkIT extends WebTestBase {
         return jdbc.queryForObject("select id from notice where source = ? and source_key = ?", Long.class, source.name(), key);
     }
 
-    // 목록 시험은 묶기만 본다: 예시 제목에 V31 제외 키워드(매각·교복)가 있어 전체·제외 포함으로 센다
+    // 목록 테스트는 묶기만 본다: 예시 제목에 V31 제외 키워드(매각·교복)가 있어 전체·제외 포함으로 센다
     @Test
     void 같은_나라장터_번호면_한_묶음이고_나라장터가_대표() throws Exception {
         Instant deadline = Instant.parse("2027-12-17T01:00:00Z");

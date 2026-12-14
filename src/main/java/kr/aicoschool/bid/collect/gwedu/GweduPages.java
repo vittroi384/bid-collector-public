@@ -18,7 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 강원 교육청 게시판 쪽 읽기(네트워크 없음). 선택자는 2026-12-14 실제 쪽을 보고 정했다(시험 사본: src/test/resources/gwedu).
+ * 강원 교육청 게시판 쪽 읽기(네트워크 없음). 선택자는 2026-12-14 실제 쪽을 보고 정했다(테스트 사본: src/test/resources/gwedu).
  * - 지원청 목록: table.wb (모바일용 table.mb 는 무시). HTML 이 깨져 &lt;tr&gt; 가 두 번 열리므로 제목 칸(td.link)에서 시작해 같은 행의 칸을 읽는다.
  *   링크는 onclick="goView('게시판ID','글번호', …)". 작성일 칸은 YYYY-MM-DD.
  * - 지원청 RSS: item 의 title·link 만 있다(pubDate 없음, description 은 "}"). 글번호는 link 의 boardSeq.

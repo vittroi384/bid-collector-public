@@ -36,7 +36,7 @@ out/
 ### VS Code ###
 .vscode/
 
-### 작업자별 빌드 폴더(BID_BUILD_DIR) ###
+### 별도 빌드 폴더(BID_BUILD_DIR) ###
 build-*/
 
 ### 키·비밀값은 저장소 밖에만 ###

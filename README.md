@@ -12,7 +12,7 @@
 공공 API와 기관 게시판 12곳의 **입찰·지원사업 공고를 모아 → 정제·분류하고 → 회사 관련 공고만 추천순으로 보여 주고 → 영업 진행(관심 → 검토 → 제출 → 수주)까지** 관리하는 사내 영업관리 시스템입니다.
 2026년 5월부터 영업팀이 쓰던 Apps Script 수집기(v1.0~v2.0)를 GCP(v3.0)와 AWS 통합(v3.x)을 거쳐 v4.0에서 Spring Boot로 다시 만들었습니다.
 
-공개판입니다. 회사 영업 기준(키워드 목록·추천 가중치)은 예시 값으로 바꿨고, 실제 응답 시험 자료의 담당자 연락처는 지웠습니다.
+공개판입니다. 회사 영업 기준(키워드 목록·추천 가중치)은 예시 값으로 바꿨고, 실제 응답 테스트 자료의 담당자 연락처는 지웠습니다. 비공개 저장소에서 옮겨 온 사본이라 커밋 이력이 압축되어 있습니다.
 
 <img src="assets/login.gif" alt="로그인 화면(PC)" width="70%"> <img src="assets/login-375.gif" alt="로그인 화면(모바일)" width="21%">
 
@@ -40,7 +40,7 @@
 - **기관 페이지**: 기관별 공고·낙찰 이력
 - **키워드 관리**: 화면에서 키워드 추가·삭제 후 기존 공고 다시 분류
 - **운영**: 출처별 실행 기록, 수집 실패 알림 띠, 활동 기록, Prometheus 지표 + VictoriaMetrics·Grafana 대시보드
-- **화면**: 직접 만든 HTML/JS(프레임워크 없음), 토스 느낌 UI, three.js 3D 장면(공용 렌더러 하나, 화면 밖이면 멈춤, 움직임 줄이기 설정 존중), PC·태블릿·모바일 대응
+- **화면**: 직접 만든 HTML/JS(프레임워크 없음), 카드형 단순 UI, three.js 3D 장면(공용 렌더러 하나, 화면 밖이면 멈춤, 움직임 줄이기 설정 존중), PC·태블릿·모바일 대응
 
 ## 아키텍처
 
@@ -95,11 +95,11 @@
 | 개인정보 | 낙찰 응답의 대표자·전화·주소는 저장 전에 제거 |
 | 스키마 | Flyway 마이그레이션, 키워드도 마이그레이션으로 시작값을 넣고 이후는 화면에서 관리 |
 
-## 시험
+## 테스트
 
-- 자동 시험 285개: 단위 시험 + Testcontainers(PostgreSQL) 통합 시험
-- 출처 응답은 실제 호출로 받은 응답을 시험 자료로 사용
-- `./gradlew liveCheck` — 실제 API로 한 번 수집해 출처별 결과 표를 만드는 점검(평소 시험에서는 제외)
+- 자동 테스트 286개: 단위 테스트 + Testcontainers(PostgreSQL) 통합 테스트
+- 출처 응답은 실제 호출로 받은 응답을 테스트 자료로 사용
+- `./gradlew liveCheck` — 실제 API로 한 번 수집해 출처별 결과 표를 만드는 점검(평소 테스트에서는 제외)
 
 ## 실행
 
@@ -111,6 +111,7 @@ export BID_ADMIN_USERNAME=admin BID_ADMIN_PASSWORD=...   # 첫 관리자
 ./gradlew bootRun                    # http://localhost:8080
 ```
 
+- 예시 데이터로 보기: `./gradlew bootRun --args='--spring.profiles.active=demo'` — 가짜 공고·영업 기록과 계정(demo-admin 등, 비밀번호 `demo-pass-1234`)을 한 번 넣음(`DemoDataSeeder`)
 - OCR(선택): `BID_OCR_COMMAND`(tesseract 경로), `BID_OCR_TESSDATA`. 없으면 OCR 없이 동작
 - 모니터링(선택): `monitoring/docker-compose.yml` — VictoriaMetrics + Grafana
 

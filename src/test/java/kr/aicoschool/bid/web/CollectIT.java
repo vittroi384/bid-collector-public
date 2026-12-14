@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class CollectIT extends WebTestBase {
 
-    /** 비동기 수집이 끝날 때까지(시험 스레드에서) 기다린다 */
+    /** 비동기 수집이 끝날 때까지(테스트 스레드에서) 기다린다 */
     private void waitUntilIdle(AppUser admin) throws Exception {
         long until = System.currentTimeMillis() + 5000;
         while (true) {

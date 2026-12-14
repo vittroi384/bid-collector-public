@@ -1,4 +1,4 @@
-// 기관 페이지(#/org/기관이름): 이 기관이 낸 공고(연도·분야), 우리 영업 이력과 수주율, 낙찰 이력(작업자 A 의 /api/awards).
+// 기관 페이지(#/org/기관이름): 이 기관이 낸 공고(연도·분야), 우리 영업 이력과 수주율, 낙찰 이력(/api/awards).
 import { api, qs, ApiError } from '../api.js';
 import { h, icon, dday, money, pct, relTime, fmtDay, pageHead } from '../ui.js';
 import { openNotice } from './detail.js';
@@ -78,7 +78,7 @@ export async function render(root, ctx, rest) {
             n.sourceLabel, '·', '공고 ' + fmtDay(n.postedAt), n.dealStatusLabel ? h('span', { class: 'status-pill st-' + n.dealStatus }, n.dealStatusLabel) : ''));
       })) : h('div', { class: 'calm' }, icon('inbox'), '이 이름으로 모은 공고가 없어요. 이름이 조금 다르게 적혔을 수 있어요')));
 
-  // 낙찰 이력: /api/awards(작업자 A, 기관 이름이 들어간 것) + /api/awards/stats. 아직 없으면(404) 차분한 빈 화면
+  // 낙찰 이력: /api/awards(기관 이름이 들어간 것) + /api/awards/stats. 아직 없으면(404) 차분한 빈 화면
   try {
     const [awards, st] = await Promise.all([api('/api/awards' + qs({ org: name, limit: 20 })),
       api('/api/awards/stats' + qs({ org: name })).catch(() => null)]);

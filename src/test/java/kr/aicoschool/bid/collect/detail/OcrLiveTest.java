@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * 진짜 Tesseract 로 실제 강원TP 본문 그림(문의처를 잘라 낸 사본)을 읽어 본다.
- * Tesseract 가 없으면 건너뛴다(평소 시험은 Tesseract 없이 통과). 명령·언어 자료 위치는 BID_OCR_COMMAND·BID_OCR_TESSDATA.
+ * Tesseract 가 없으면 건너뛴다(평소 테스트는 Tesseract 없이 통과). 명령·언어 자료 위치는 BID_OCR_COMMAND·BID_OCR_TESSDATA.
  */
 class OcrLiveTest {
 

@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * 실제 쪽(2026-12-14, docs/edu-boards.md 조사 때 받은 것)에서 필요한 부분만 잘라 둔 사본으로 시험한다: src/test/resources/gwedu/.
+ * 실제 쪽(2026-12-14, docs/edu-boards.md 조사 때 받은 것)에서 필요한 부분만 잘라 둔 사본으로 테스트한다: src/test/resources/gwedu/.
  * 작성자 이름·전화·메일은 지웠다.
  */
 class GweduPagesTest {

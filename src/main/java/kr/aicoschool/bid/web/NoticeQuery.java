@@ -42,7 +42,7 @@ public class NoticeQuery {
         }
 
         /**
-         * 예전 모양(작업자 A 가 두 개 더하기 전). 새 두 값은 false.
+         * hideLinkedPrespec·collapseDuplicates 를 더하기 전 모양. 새 두 값은 false.
          * hideLinkedPrespec: 본공고가 이미 올라온 사전규격 줄을 숨김. collapseDuplicates: 여러 출처 같은 공고는 대표 한 줄만.
          */
         public Filter(String q, List<String> categories, List<String> tags, List<Source> sources,

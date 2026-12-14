@@ -31,7 +31,7 @@ import java.nio.charset.StandardCharsets;
  * 세션 로그인.
  * - 화면(HTML)은 로그인 안 했으면 /login.html 로 보낸다. /api/** 는 401 만 준다(화면 JS 가 로그인으로 보냄).
  * - 로그인·로그아웃은 화면 JS 가 fetch 로 부른다: 성공 204, 실패 401 + 해요체 메시지.
- * - CSRF 는 켠다. 토큰은 XSRF-TOKEN 쿠키(JS 가 읽음) → 요청 머리 X-XSRF-TOKEN 으로 돌려보낸다.
+ * - CSRF 는 켠다. 토큰은 XSRF-TOKEN 쿠키(JS 가 읽음) → 요청 헤더 X-XSRF-TOKEN 으로 돌려보낸다.
  * - 관리자 전용 API 는 컨트롤러의 @PreAuthorize 로 막는다.
  */
 @Configuration
@@ -68,7 +68,7 @@ public class SecurityConfig {
                 .csrf(c -> c.spa())
                 // 토큰은 늦게 만들어져 쿠키가 안 써질 수 있다 → 요청마다 한 번 읽어 XSRF-TOKEN 쿠키가 늘 있게
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
-                // Accept 머리와 상관없이 경로로 정한다: /api 는 401, 화면은 로그인으로
+                // Accept 헤더와 상관없이 경로로 정한다: /api 는 401, 화면은 로그인으로
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) ->
                         (apiPath.matches(req) ? apiEntry : loginEntry).commence(req, res, ex)))
                 .headers(h -> h.contentSecurityPolicy(csp -> csp.policyDirectives(

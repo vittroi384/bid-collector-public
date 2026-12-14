@@ -191,11 +191,15 @@ class G2bCollectorTest {
     }
 
     @Test
-    void 구간은_7일씩_자른다() {
+    void 구간은_6일을_넘지_않게_자른다() {
+        assertThat(G2bCollector.MAX_SPAN).isEqualTo(java.time.Duration.ofDays(6));
         var w = new CollectWindow(Instant.parse("2026-11-01T00:00:00Z"), Instant.parse("2026-11-20T00:00:00Z"));
-        var parts = w.split(java.time.Duration.ofDays(7));
-        assertThat(parts).hasSize(3);
-        assertThat(parts.get(2).to()).isEqualTo(w.to());
+        var parts = w.split(G2bCollector.MAX_SPAN);
+        assertThat(parts).hasSize(4);
+        assertThat(parts).allSatisfy(p -> assertThat(java.time.Duration.between(p.from(), p.to()))
+                .isLessThanOrEqualTo(java.time.Duration.ofDays(6)));
+        assertThat(parts.getFirst().from()).isEqualTo(w.from());
+        assertThat(parts.getLast().to()).isEqualTo(w.to());
     }
 
     @Test

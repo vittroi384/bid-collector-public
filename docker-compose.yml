@@ -1,4 +1,4 @@
-# 로컬 개발용 DB. 운영 배포 구성은 5단계에서 따로
+# 로컬 개발용 DB. 운영 배포 구성은 저장소에 넣지 않음(docs/DESIGN.md 4. 배포 구성 참고)
 services:
   db:
     image: postgres:17

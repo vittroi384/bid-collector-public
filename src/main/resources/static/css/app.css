@@ -426,7 +426,7 @@ details summary::-webkit-details-marker { display: none; }
 .notice-title { font-size: 22px; line-height: 1.4; }
 .keyfacts .facts dt { color: var(--text-2); }
 
-/* 공고 상세: 낙찰 결과·사전규격 연결·첨부파일·다른 곳 공고 (작업자 A) */
+/* 공고 상세: 낙찰 결과·사전규격 연결·첨부파일·다른 곳 공고 */
 .linkbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--orange-weak); color: var(--orange-text); font-size: 15px; font-weight: 700; }
 .linkbar.soft { background: var(--surface-2); color: var(--text-2); font-weight: 600; }
 .linkbar .btn { flex-shrink: 0; }
@@ -449,7 +449,7 @@ details summary::-webkit-details-marker { display: none; }
   .award .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---------- 고도화 2차(작업자 B): 경고 띠·저장 검색·기관 링크·일정·기관·활동 기록 ---------- */
+/* ---------- 고도화 2차: 경고 띠·저장 검색·기관 링크·일정·기관·활동 기록 ---------- */
 .banner.warn { background: var(--orange-weak); color: var(--orange-text); align-items: center; flex-wrap: wrap; }
 .banner .grow { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 2px; }
 .banner .detail { font-weight: 400; font-size: 13px; color: var(--text-2); }
@@ -656,7 +656,7 @@ details summary::-webkit-details-marker { display: none; }
 .hero-head.tall, .hero-head.tall .stage { min-height: 250px; }
 @media (max-width: 599px) { .hero-head.tall .stage { min-height: 220px; } }
 
-/* ---------- PC 화면 다듬기(2026-12-14 작업자 G): 머리 통일·목록 띠·표시 색·빈 화면·수집 표 ---------- */
+/* ---------- PC 화면 다듬기(2026-12-14): 머리 통일·목록 띠·표시 색·빈 화면·수집 표 ---------- */
 /* 모든 화면 머리: 제목 22px/700 + 한 줄 설명 + 오른쪽 버튼 */
 .page-head { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
 .page-head .ph-copy { flex: 1; min-width: 220px; }

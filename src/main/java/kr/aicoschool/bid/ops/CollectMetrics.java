@@ -112,7 +112,7 @@ public class CollectMetrics implements MeterBinder {
         return snap;
     }
 
-    /** 다음 읽기 때 DB 에서 새로 읽게(시험용) */
+    /** 다음 읽기 때 DB 에서 새로 읽게(테스트용) */
     synchronized void forget() {
         snap = null;
     }

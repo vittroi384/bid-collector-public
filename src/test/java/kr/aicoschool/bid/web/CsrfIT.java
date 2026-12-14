@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * 화면 JS 와 같은 방식(서버가 준 쿠키 XSRF-TOKEN → 머리 X-XSRF-TOKEN)으로만 바꾸기 요청이 통한다.
  *
- * 새 Spring 문맥에서 돈다: 다른 시험의 csrf() 후처리기가 공유 CsrfFilter 의 토큰 저장소를 시험용으로 바꿔 끼워
+ * 새 Spring 문맥에서 돈다: 다른 테스트의 csrf() 후처리기가 공유 CsrfFilter 의 토큰 저장소를 테스트용으로 바꿔 끼워
  * 같은 문맥을 쓰면 실제 쿠키 동작을 볼 수 없다(돌리는 순서에 따라 결과가 흔들렸음).
  */
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)

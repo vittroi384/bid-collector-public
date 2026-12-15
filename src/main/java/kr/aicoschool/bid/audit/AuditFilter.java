@@ -38,6 +38,7 @@ public class AuditFilter extends OncePerRequestFilter {
 
     private static final List<Route> ROUTES = List.of(
             new Route("POST", Pattern.compile("^/api/notices/(\\d+)/deal$"), AuditAction.DEAL_CREATE),
+            new Route("DELETE", Pattern.compile("^/api/notices/(\\d+)/deal$"), AuditAction.DEAL_DELETE),
             new Route("POST", Pattern.compile("^/api/deals/(\\d+)/status$"), AuditAction.DEAL_STATUS),
             new Route("PUT", Pattern.compile("^/api/deals/(\\d+)$"), AuditAction.DEAL_EDIT),
             new Route("POST", Pattern.compile("^/api/deals/(\\d+)/notes$"), AuditAction.NOTE_ADD),
@@ -46,7 +47,11 @@ public class AuditFilter extends OncePerRequestFilter {
             new Route("POST", Pattern.compile("^/api/keywords/reapply$"), AuditAction.KEYWORD_REAPPLY),
             new Route("POST", Pattern.compile("^/api/users$"), AuditAction.USER_CREATE),
             new Route("PATCH", Pattern.compile("^/api/users/(\\d+)$"), AuditAction.USER_UPDATE),
-            new Route("POST", Pattern.compile("^/api/collect/run$"), AuditAction.COLLECT_RUN));
+            new Route("POST", Pattern.compile("^/api/collect/run$"), AuditAction.COLLECT_RUN),
+            new Route("PUT", Pattern.compile("^/api/company$"), AuditAction.COMPANY_UPDATE),
+            new Route("POST", Pattern.compile("^/api/reports/(?:daily|monthly)/send$"), AuditAction.REPORT_SEND),
+            new Route("POST", Pattern.compile("^/api/notices/(\\d+)/hide$"), AuditAction.NOTICE_HIDE),
+            new Route("DELETE", Pattern.compile("^/api/notices/(\\d+)/hide$"), AuditAction.NOTICE_UNHIDE));
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final int BODY_LIMIT = 64 * 1024;
@@ -95,7 +100,8 @@ public class AuditFilter extends OncePerRequestFilter {
     /** {대상, 내용} */
     private String[] describe(AuditAction action, long id, JsonNode body, String before) {
         return switch (action) {
-            case DEAL_CREATE -> new String[]{noticeTitle(id), null};
+            case DEAL_CREATE, DEAL_DELETE, NOTICE_HIDE, NOTICE_UNHIDE -> new String[]{noticeTitle(id), null};
+            case REPORT_SEND -> new String[]{"보고 메일(받는 사람: 회사 정보)", null};
             case DEAL_STATUS -> new String[]{dealTitle(id), lastMove(id)};
             case DEAL_EDIT -> new String[]{dealTitle(id), dealFields(id)};
             case NOTE_ADD -> new String[]{dealTitle(id), str(body, "body")};

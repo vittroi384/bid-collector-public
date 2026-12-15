@@ -4,6 +4,8 @@ import kr.aicoschool.bid.config.BidProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +20,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * - 한 출처가 실패해도 다음 출처는 계속한다(출처별 기록이 따로 남음).
  * - 실패한 출처는 구간을 앞으로 옮기지 않는다 → 다음 수집이 같은 구간부터 다시 받는다(빠지는 공고 없음).
  * - 이전 수집이 아직 돌고 있으면 이번 것은 건너뛴다(서버 한 대 기준. 여러 대로 늘리면 DB 잠금으로 바꿔야 함).
+ * - 한 번에 받는 구간은 최대 MAX_WINDOW. 첫 수집(30일 등)이나 오래 멈췄다 켜진 뒤에는 정각마다 이어 받아 따라잡는다
+ *   → 한 출처가 몇십 분씩 붙잡고 있어 다른 출처가 밀리거나, 도중 재시작으로 처음부터 다시 받는 일을 줄인다.
+ * - 앱이 수집 도중 꺼지면 그 기록은 다음에 뜰 때 "중단"으로 닫는다(구간은 안 옮겨서 다음 수집이 같은 곳부터 다시 받음).
  */
 @Service
 public class CollectionService {
 
     private static final Logger log = LoggerFactory.getLogger(CollectionService.class);
+    static final Duration MAX_WINDOW = Duration.ofDays(7);
 
     private final List<SourceCollector> collectors;
     private final IngestService ingest;
@@ -45,6 +51,17 @@ public class CollectionService {
     @Autowired(required = false)
     void setAfterCollect(List<AfterCollect> afterCollect) {
         this.afterCollect = afterCollect;
+    }
+
+    /** 앞선 실행이 수집 도중 꺼져 "수집 중"으로 남은 기록을 닫는다. */
+    @EventListener(ApplicationReadyEvent.class)
+    public void closeInterrupted() {
+        Instant now = clock.instant();
+        for (CollectionRun r : runs.findByStatus(CollectionRun.Status.RUNNING)) {
+            r.fail("앱이 다시 시작돼 중단됨(다음 수집에서 같은 구간부터 다시 받아요)", now);
+            runs.save(r);
+            log.warn("{} 수집 기록 {} 을 중단으로 닫음", r.getSource(), r.getId());
+        }
     }
 
     @Scheduled(cron = "${bid.collect.cron}", zone = "${bid.zone}")
@@ -102,7 +119,8 @@ public class CollectionService {
         Instant from = runs.findFirstBySourceAndStatusOrderByWindowToDesc(c.source(), CollectionRun.Status.SUCCESS)
                 .map(r -> r.getWindowTo().minus(Duration.ofMinutes(props.collect().overlapMinutes())))
                 .orElse(now.minus(Duration.ofDays(props.collect().firstLookbackDays())));
-        return new CollectWindow(from, now);
+        Instant capped = from.plus(MAX_WINDOW);
+        return new CollectWindow(from, capped.isBefore(now) ? capped : now);
     }
 
     private static String trim(String s) {

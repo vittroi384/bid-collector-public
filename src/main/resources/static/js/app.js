@@ -11,12 +11,32 @@ const ROUTES = {
   collect: { title: '수집 현황', icon: 'database', load: () => import('./pages/collect.js') },
   users: { title: '사용자', icon: 'users', load: () => import('./pages/users.js'), admin: true },
   activity: { title: '활동 기록', icon: 'history', load: () => import('./pages/activity.js'), admin: true },
+  company: { title: '회사 정보·보고', icon: 'building-2', load: () => import('./pages/company.js'), admin: true },
   // 메뉴에 없는 화면: 기관 페이지(#/org/기관이름). 메뉴에서는 공고에 불이 켜진다
   notice: { title: '공고 자세히', icon: 'file-text', load: () => import('./pages/detail.js'), hidden: true, nav: 'notices' },
   org: { title: '기관', icon: 'building-2', load: () => import('./pages/org.js'), hidden: true, nav: 'notices' },
   more: { title: '더보기', icon: 'menu', load: () => import('./pages/more.js'), mobileOnly: true },
 };
 const TABS = ['notices', 'board', 'calendar', 'stats', 'more'];
+
+// 화면 오류 기록(12-15): 자바스크립트 오류를 활동 기록 "화면 오류"로 보낸다. 말해 주지 않아도 어느 기기·화면에서 깨졌는지 보이게.
+// 한 화면에서 같은 오류는 한 번, 최대 5건. 보내다 실패해도 조용히 넘어간다
+const sentErrors = new Set();
+function reportError(message, source, line, col, stack) {
+  const key = message + '|' + source + '|' + line;
+  if (!message || sentErrors.has(key) || sentErrors.size >= 5) return;
+  sentErrors.add(key);
+  api('/api/client-errors', { method: 'POST', body: {
+    message: String(message).slice(0, 300), source, line, col, stack: stack ? String(stack).split('\n').slice(0, 6).join('\n').slice(0, 800) : null,
+    page: location.hash || '#/', viewport: `${innerWidth}×${innerHeight}`, agent: navigator.userAgent,
+  } }).catch(() => {});
+}
+addEventListener('error', e => { if (e.message) reportError(e.message, e.filename, e.lineno, e.colno, e.error?.stack); });
+addEventListener('unhandledrejection', e => {
+  const r = e.reason;
+  if (r && r.status !== undefined) return;   // 서버 응답 오류(ApiError)는 화면 안내로 이미 보여 줌
+  reportError(r?.message || String(r), null, null, null, r?.stack);
+});
 
 const ctx = { me: null };
 let cleanup = null;
@@ -36,12 +56,13 @@ function renderNav(current) {
     ...Object.entries(ROUTES)
       .filter(([, r]) => !r.mobileOnly && !r.hidden && (!r.admin || me.role === 'ADMIN'))
       .map(([k, r]) => h('a', { class: 'nav-item', href: '#/' + k, 'aria-current': k === current ? 'page' : null }, icon(r.icon), r.title)),
+    me.role === 'ADMIN' ? h('a', { class: 'nav-item', href: '/grafana/', target: '_blank', rel: 'noopener' }, icon('external-link'), '서버 감시') : '',
     h('div', { class: 'spacer' }),
     h('div', { class: 'me' },
       h('span', { class: 'avatar' }, initials(me.displayName)),
       h('div', { class: 'who' }, me.displayName, h('div', { class: 'role' }, me.role === 'ADMIN' ? '관리자' : '영업팀')),
       h('button', { class: 'btn ghost sm icon-only', 'aria-label': '로그아웃', title: '로그아웃', onclick: logout }, icon('log-out', 'sm'))));
-  const moreActive = ['keywords', 'collect', 'users', 'activity', 'more'].includes(current);
+  const moreActive = ['keywords', 'collect', 'users', 'activity', 'company', 'more'].includes(current);
   document.getElementById('tabbar').replaceChildren(...TABS.map(k => {
     const r = ROUTES[k];
     const active = k === current || (k === 'more' && moreActive);

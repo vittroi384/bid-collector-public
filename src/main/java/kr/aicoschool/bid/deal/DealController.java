@@ -48,6 +48,12 @@ public class DealController {
         return deals.createForNotice(noticeId, users.current(auth));
     }
 
+    /** 관심 해제: 아직 "관심" 단계일 때만 딜을 지운다(메모·이력도 같이). 검토 뒤로는 "포기"로 옮긴다. */
+    @DeleteMapping("/notices/{noticeId}/deal")
+    public void delete(@PathVariable long noticeId) {
+        deals.deleteInterest(noticeId);
+    }
+
     @GetMapping("/deals/{id}")
     public DealService.DealView get(@PathVariable long id) {
         return deals.find(id);

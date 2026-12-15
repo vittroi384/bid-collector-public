@@ -109,6 +109,18 @@ class DealFlowIT extends WebTestBase {
     }
 
     @Test
+    void 관심_단계는_해제되고_검토_뒤로는_포기로() throws Exception {
+        AppUser u = newUser(AppUser.Role.MEMBER);
+        long n = notice("코딩 교실 운영", "가상시청", inDays(10));
+        createDeal(u, n);
+        mvc.perform(delete("/api/notices/" + n + "/deal").with(as(u)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(delete("/api/notices/" + n + "/deal").with(as(u)).with(csrf())).andExpect(status().isNotFound());
+        long again = createDeal(u, n);   // 해제한 뒤 다시 관심 가능
+        move(u, again, "REVIEW").andExpect(status().isOk());
+        mvc.perform(delete("/api/notices/" + n + "/deal").with(as(u)).with(csrf())).andExpect(status().isConflict());
+    }
+
+    @Test
     void 없는_공고나_딜은_404() throws Exception {
         AppUser u = newUser(AppUser.Role.MEMBER);
         mvc.perform(post("/api/notices/999999/deal").with(as(u)).with(csrf())).andExpect(status().isNotFound());

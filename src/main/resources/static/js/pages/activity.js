@@ -18,7 +18,7 @@ export async function render(root) {
   let seq = 0;
   let empty = null;
 
-  root.append(pageHead('활동 기록', '로그인, 영업 단계·메모, 키워드, 계정, 지금 수집, 엑셀 내보내기를 남겨요. 비밀번호는 남기지 않아요', ));
+  root.append(pageHead('활동 기록', '로그인, 영업 단계·메모, 키워드, 계정, 지금 수집, 엑셀 내보내기, 화면 오류를 남겨요. 비밀번호는 남기지 않아요', ));
 
   const userSel = h('select', { class: 'select', id: 'a-user' }, h('option', { value: '' }, '모든 사람'));
   const actSel = h('select', { class: 'select', id: 'a-act' }, h('option', { value: '' }, '모든 종류'));
@@ -40,7 +40,7 @@ export async function render(root) {
   const row = e => h('tr', { class: 'audit-row' },
     h('td', { class: 'when num' }, when(e.at)),
     h('td', { class: 'who' }, e.displayName || e.username || '알 수 없음'),
-    h('td', { class: 'what' }, h('span', { class: 'tag' + (e.action === 'LOGIN_FAILED' ? ' red' : '') }, e.actionLabel)),
+    h('td', { class: 'what' }, h('span', { class: 'tag' + (['LOGIN_FAILED', 'CLIENT_ERROR'].includes(e.action) ? ' red' : '') }, e.actionLabel)),
     h('td', { class: 'target-cell' }, e.target || '', e.detail ? h('div', { class: 'detail' }, e.detail) : ''));
 
   async function load(append = false) {

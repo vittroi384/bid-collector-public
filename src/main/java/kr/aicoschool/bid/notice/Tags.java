@@ -33,6 +33,12 @@ public final class Tags {
     public static final String AMENDED = "정정";
     /** 마감일을 그림 글자 읽기(OCR)로 찾음: 틀릴 수 있으니 원문에서 확인 */
     public static final String DEADLINE_CHECK = "마감 확인 필요";
+    /** 면허·참가 지역 제한을 회사 정보와 맞춰 보니 낼 수 있음(company.Eligibility) */
+    public static final String ELIGIBLE = "자격 맞음";
+    /** 면허·참가 지역 제한 때문에 낼 수 없음 */
+    public static final String INELIGIBLE = "자격 없음";
+    /** 면허 제한이 있는데 회사 면허를 아직 안 적어 판정 못 함 */
+    public static final String LICENSE_CHECK = "면허 확인";
 
     private Tags() {
     }

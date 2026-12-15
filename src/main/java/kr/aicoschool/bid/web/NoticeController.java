@@ -43,7 +43,13 @@ public class NoticeController {
                          String excludedBy, Instant firstSeenAt, Instant updatedAt, String raw, String contractMethod,
                          int score, List<String> scoreReasons, DealService.DealView deal,
                          List<Attachments.Attachment> attachments, List<AwardStore.View> awards,
-                         List<NoticeLinks.Ref> bidNotices, List<NoticeLinks.Ref> prespecNotices, List<NoticeLinks.Ref> duplicates) {
+                         List<NoticeLinks.Ref> bidNotices, List<NoticeLinks.Ref> prespecNotices, List<NoticeLinks.Ref> duplicates,
+                         kr.aicoschool.bid.company.Eligibility.Result eligibility, kr.aicoschool.bid.award.PriceGuide.Guide priceGuide,
+                         Hidden hidden) {
+    }
+
+    /** 사람이 "관련 없음"으로 숨긴 공고면 누가·언제 */
+    public record Hidden(String byName, Instant at) {
     }
 
     private final NoticeQuery query;
@@ -54,9 +60,14 @@ public class NoticeController {
     private final Clock clock;
     private final JdbcTemplate jdbc;
     private final NoticeLinks links;
+    private final kr.aicoschool.bid.company.CompanyProfileStore company;
+    private final kr.aicoschool.bid.award.PriceGuide priceGuide;
 
     public NoticeController(NoticeQuery query, NoticeRepository notices, KeywordRuleRepository rules,
-                            DealService deals, UserService users, Clock clock, JdbcTemplate jdbc, NoticeLinks links) {
+                            DealService deals, UserService users, Clock clock, JdbcTemplate jdbc, NoticeLinks links,
+                            kr.aicoschool.bid.company.CompanyProfileStore company, kr.aicoschool.bid.award.PriceGuide priceGuide) {
+        this.company = company;
+        this.priceGuide = priceGuide;
         this.jdbc = jdbc;
         this.links = links;
         this.query = query;
@@ -115,7 +126,11 @@ public class NoticeController {
                 n.getDemandOrg(), n.getKind(), n.getRegion(), n.getPostedAt(), n.getDeadlineAt(), n.getDetailUrl(), n.getAmount(),
                 n.getCategories(), n.getTags(), n.isExcluded(), n.getExcludedBy(), n.getFirstSeenAt(), n.getUpdatedAt(), raw,
                 contractMethod(raw, n.getTags()), score.points(), score.reasons(), deals.findByNotice(id),
-                links.attachments(n, raw), links.awards(n), links.bidNotices(id), links.prespecNotices(id), links.duplicates(id));
+                links.attachments(n, raw), links.awards(n), links.bidNotices(id), links.prespecNotices(id), links.duplicates(id),
+                kr.aicoschool.bid.company.Eligibility.judge(raw, company.get()), priceGuide.of(n, raw),
+                n.getHiddenAt() == null ? null : new Hidden(n.getHiddenBy() == null ? null
+                        : jdbc.query("select display_name from app_user where id = ?", (rs, i) -> rs.getString(1), n.getHiddenBy())
+                        .stream().findFirst().orElse(null), n.getHiddenAt()));
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();

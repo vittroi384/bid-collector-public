@@ -13,6 +13,7 @@ import java.util.Set;
  * 비교 방식
  * - 띄어쓰기와 대소문자를 무시한다: "홍보 영상" 과 "홍보영상" 을 같게 본다.
  * - 영문으로만 된 키워드(AI 등)는 앞뒤가 영문자가 아닐 때만 맞는다: "AI교육" 은 맞고 "Mail" 은 안 맞는다.
+ * - 2글자 이하 한글 키워드는 띄어쓰기를 건너서는 안 맞는다: "진로" 는 "강진 로컬" 에 안 맞고 "진로교육" 에는 맞는다(12-15).
  * - 제외가 분야보다 먼저다: "AI교육장 청소 용역" 은 제외.
  */
 public final class Classifier {
@@ -23,7 +24,7 @@ public final class Classifier {
         }
     }
 
-    private record Rule(String category, String word, String normalized, boolean asciiOnly) {
+    private record Rule(String category, String word, String normalized, boolean asciiOnly, boolean shortWord) {
     }
 
     private final List<Rule> excludes = new ArrayList<>();
@@ -35,32 +36,40 @@ public final class Classifier {
             if (norm.isEmpty()) {
                 continue;
             }
-            Rule rule = new Rule(r.getCategory(), r.getWord(), norm, norm.chars().allMatch(c -> c < 128));
+            boolean ascii = norm.chars().allMatch(c -> c < 128);
+            Rule rule = new Rule(r.getCategory(), r.getWord(), norm, ascii, !ascii && norm.length() <= SHORT);
             (r.getKind() == KeywordRule.Kind.EXCLUDE ? excludes : categories).add(rule);
         }
     }
 
     public Result classify(String title) {
         String text = normalize(title == null ? "" : title);
+        String spaced = title == null ? "" : title.toLowerCase(Locale.ROOT);
         for (Rule r : excludes) {
-            if (matches(text, r)) {
+            if (matches(text, spaced, r)) {
                 return new Result(List.of(), r.word());
             }
         }
         Set<String> found = new LinkedHashSet<>();
         for (Rule r : categories) {
-            if (matches(text, r)) {
+            if (matches(text, spaced, r)) {
                 found.add(r.category());
             }
         }
         return new Result(List.copyOf(found), null);
     }
 
-    static String normalize(String s) {
+    public static String normalize(String s) {
         return s.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
     }
 
-    private static boolean matches(String text, Rule r) {
+    /** 이 글자 수 이하 한글 키워드는 띄어쓰기를 건너서 맞추지 않는다 */
+    static final int SHORT = 2;
+
+    private static boolean matches(String text, String spaced, Rule r) {
+        if (r.shortWord()) {
+            return spaced.contains(r.normalized());
+        }
         if (!r.asciiOnly()) {
             return text.contains(r.normalized());
         }

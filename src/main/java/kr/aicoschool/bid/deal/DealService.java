@@ -70,6 +70,15 @@ public class DealService {
     }
 
     @Transactional
+    public void deleteInterest(long noticeId) {
+        Deal d = deals.findByNoticeId(noticeId).orElseThrow(() -> new ApiError(HttpStatus.NOT_FOUND, "관심 등록된 공고가 아니에요"));
+        if (d.getStatus() != DealStatus.INTEREST) {
+            throw new ApiError(HttpStatus.CONFLICT, "검토를 시작한 공고는 해제 대신 '포기'로 옮겨 주세요");
+        }
+        deals.delete(d);
+    }
+
+    @Transactional
     public DealView changeStatus(long dealId, DealStatus to, AppUser actor) {
         if (to == null) {
             throw new ApiError(HttpStatus.BAD_REQUEST, "옮길 단계를 골라 주세요");

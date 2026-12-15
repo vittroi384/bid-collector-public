@@ -139,6 +139,35 @@ class IngestAndCollectIT {
     }
 
     @Test
+    void 오래_비었으면_한_번에_7일씩만_받고_다음_정각에_이어_받는다() {
+        var ok = new FakeCollector(Source.KSTARTUP, false);
+        Instant t = Instant.parse("2026-12-14T00:00:00Z");
+        Instant lastTo = t.minus(Duration.ofDays(20));
+        CollectionRun old = CollectionRun.start(Source.KSTARTUP, new CollectWindow(lastTo.minus(Duration.ofHours(1)), lastTo), lastTo);
+        old.succeed(0, 0, 0, lastTo);
+        runs.save(old);
+
+        new CollectionService(new ArrayList<>(List.of(ok)), ingest, runs, props, Clock.fixed(t, ZoneOffset.UTC)).collectAll();
+        Instant from = lastTo.minus(Duration.ofMinutes(60));
+        assertThat(ok.lastWindow.get()).isEqualTo(new CollectWindow(from, from.plus(Duration.ofDays(7))));
+
+        Instant t2 = t.plus(Duration.ofHours(1));
+        new CollectionService(new ArrayList<>(List.of(ok)), ingest, runs, props, Clock.fixed(t2, ZoneOffset.UTC)).collectAll();
+        Instant from2 = from.plus(Duration.ofDays(7)).minus(Duration.ofMinutes(60));
+        assertThat(ok.lastWindow.get().from()).isEqualTo(from2);
+    }
+
+    @Test
+    void 수집_도중_꺼져_남은_기록은_다시_뜰_때_중단으로_닫는다() {
+        Instant t = Instant.parse("2026-12-14T00:00:00Z");
+        runs.save(CollectionRun.start(Source.G2B, new CollectWindow(t.minus(Duration.ofDays(7)), t), t));
+        var service = new CollectionService(List.of(), ingest, runs, props, Clock.fixed(t.plus(Duration.ofMinutes(30)), ZoneOffset.UTC));
+        service.closeInterrupted();
+        assertThat(runs.findAll()).extracting(CollectionRun::getStatus).containsExactly(CollectionRun.Status.FAILED);
+        assertThat(runs.findAll().get(0).getMessage()).contains("다시 시작");
+    }
+
+    @Test
     void 키가_없으면_건너뛴_기록만_남긴다() {
         SourceCollector noKey = new FakeCollector(Source.GOV24, false) {
             @Override public boolean enabled() { return false; }

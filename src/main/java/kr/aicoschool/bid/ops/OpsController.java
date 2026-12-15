@@ -19,6 +19,13 @@ public class OpsController {
         this.health = health;
     }
 
+    /** Caddy forward_auth 용: 관리자로 로그인한 사람만 /grafana/ 로 통과(로그인 안 했으면 로그인 화면으로, 관리자가 아니면 403). */
+    @GetMapping("/ops/grafana-auth")
+    @PreAuthorize("hasRole('ADMIN')")
+    public org.springframework.http.ResponseEntity<Void> grafanaAuth() {
+        return org.springframework.http.ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/api/ops/collect-alerts")
     @PreAuthorize("hasRole('ADMIN')")
     public Alerts collectAlerts() {

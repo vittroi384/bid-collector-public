@@ -40,4 +40,11 @@ class CollectAlertIT extends WebTestBase {
 
         mvc.perform(get("/api/ops/collect-alerts").with(as(newUser(AppUser.Role.MEMBER)))).andExpect(status().isForbidden());
     }
+
+    @Test
+    void 서버_감시_통과는_관리자만() throws Exception {
+        mvc.perform(get("/ops/grafana-auth").with(as(newUser(AppUser.Role.ADMIN)))).andExpect(status().isNoContent());
+        mvc.perform(get("/ops/grafana-auth").with(as(newUser(AppUser.Role.MEMBER)))).andExpect(status().isForbidden());
+        mvc.perform(get("/ops/grafana-auth")).andExpect(status().is3xxRedirection());
+    }
 }

@@ -29,6 +29,7 @@ dependencies {
 	implementation 'org.jsoup:jsoup:1.21.1'
 	implementation 'org.apache.pdfbox:pdfbox:3.0.4'   // 강원도청 PDF 첨부에서 글 꺼내기(글 층이 없으면 그림으로 그려 OCR)
 	implementation 'org.dhatim:fastexcel:0.20.4'          // 엑셀 내보내기(가벼운 쓰기 전용)
+	implementation 'org.springframework.boot:spring-boot-starter-mail'   // 일일·월간 보고 메일(SMTP)
 	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'   // /actuator/prometheus
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'

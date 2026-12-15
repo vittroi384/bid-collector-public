@@ -14,7 +14,18 @@ class ClassifierTest {
             KeywordRule.category("AI교육", "AI"),
             KeywordRule.category("AI교육", "코딩"),
             KeywordRule.category("영상제작", "홍보영상"),
-            KeywordRule.category("행사운영", "축제")));
+            KeywordRule.category("행사운영", "축제"),
+            KeywordRule.category("AI교육", "진로")));
+
+    @Test
+    void 두_글자_이하_한글_키워드는_띄어쓰기를_건너서_안_맞는다() {
+        assertThat(classifier.classify("강진 로컬테마상권 지원사업").categories()).isEmpty();
+        assertThat(classifier.classify("초등 진로교육 운영").categories()).containsExactly("AI교육");
+        assertThat(classifier.classify("2026 겨울 축제 운영").categories()).containsExactly("행사운영");
+        assertThat(classifier.classify("겨울 축 제").categories()).isEmpty();
+        // 3글자 이상은 그대로 띄어쓰기 무시
+        assertThat(classifier.classify("관광 홍보 영상 제작").categories()).containsExactly("영상제작");
+    }
 
     @Test
     void 분야는_여러_개가_붙는다() {

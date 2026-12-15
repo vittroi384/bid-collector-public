@@ -105,6 +105,8 @@ export async function render(root, ctx) {
   // 필터 줄(칩, 옆으로 밀어 보기)과 결과 줄(관련/전체 · 엑셀 · ⋯). 두 줄 다 높이가 늘 같다:
   // 상태에 따라 생기는 버튼은 칩 줄 끝(옆으로 늘어남)이나 ⋯ 메뉴(문서 흐름 밖)에만 둔다
   const chips = h('div', { class: 'chips scroll filter-chips', role: 'group', 'aria-label': '필터' });
+  // 조건 지우기는 밀어 보는 칩 줄 밖 오른쪽에 고정: 칩이 많아도 잘리거나 흐려지지 않게(12-15)
+  const resetBtn = h('button', { class: 'chip quiet reset-chip', hidden: true, onclick: () => resetAll() }, icon('rotate-ccw', 'sm'), '조건 지우기');
   const scopeRel = h('span', { class: 'on' }, h('span', { class: 'long' }, '우리 회사 '), '관련 ', h('b', {}, '–'), '건');
   const scopeAll = h('span', {}, '전체 ', h('b', {}, '–'), '건', h('span', { class: 'long' }, ' 보기'));
   const flipScope = () => { state.relevantOnly = !state.relevantOnly; drawChips(); reload(); };
@@ -116,7 +118,7 @@ export async function render(root, ctx) {
   const moreBtn = h('button', { class: 'btn ghost sm icon-only', 'aria-label': '더 많은 동작', title: '더 많은 동작', 'aria-haspopup': 'true', 'aria-expanded': 'false', onclick: openMoreMenu },
     icon('ellipsis', 'sm'));
   const meta = h('div', { class: 'list-meta', 'aria-live': 'polite' }, scope, h('div', { class: 'meta-acts' }, excelBtn, moreBtn));
-  root.append(h('div', { class: 'filter-row' }, chips, meta));
+  root.append(h('div', { class: 'filter-row' }, h('div', { class: 'chips-line' }, chips, resetBtn), meta));
 
   /** 조건을 바꿨는지(기본과 다른지). 조건 지우기 칩·저장 메뉴가 쓴다 */
   const isFiltered = () => JSON.stringify(state) !== defaults;
@@ -258,8 +260,8 @@ export async function render(root, ctx) {
       // 고른 조건 수를 버튼에도: 칩 줄이 넘쳐 뒤 칩이 가려져도 조건이 걸려 있는 걸 알 수 있게
       h('button', { class: 'chip ghost', onclick: openFilters, 'aria-label': extra.length ? `필터 더 보기, 고른 조건 ${extra.length}개` : null },
         icon('sliders-horizontal', 'sm'), '필터 더 보기', extra.length ? h('span', { class: 'count-badge' }, extra.length) : ''),
-      isFiltered() ? h('button', { class: 'chip quiet', onclick: resetAll }, icon('rotate-ccw', 'sm'), '조건 지우기') : '',
       ...extra);
+    resetBtn.hidden = !isFiltered();
     chips.scrollLeft = reveal ? chips.scrollWidth : keepX;
     edgeFade();
   }
@@ -306,11 +308,30 @@ export async function render(root, ctx) {
     const dd = dday(n.deadlineAt);
     const { shown, more } = topTags(n.tags);
     const open = () => openNotice(n.id);
+    const onlyInterest = n.deal && n.deal.status === 'INTEREST';
     const heart = h('button', {
-      class: 'btn ghost sm icon-only heart' + (n.deal ? ' on' : ''), 'aria-label': n.deal ? '영업 중, 자세히 보기' : '관심 등록',
-      title: n.deal ? '영업 중' : '관심 등록',
+      class: 'btn ghost sm icon-only heart' + (n.deal ? ' on' : ''),
+      'aria-label': onlyInterest ? '관심 해제' : n.deal ? '영업 중, 자세히 보기' : '관심 등록',
+      title: onlyInterest ? '관심 해제' : n.deal ? '영업 중' : '관심 등록',
       onclick: async e => {
         e.stopPropagation();
+        if (onlyInterest) {
+          heart.disabled = true;
+          try {
+            await api(`/api/notices/${n.id}/deal`, { method: 'DELETE' });
+            n.deal = null;
+            const now = row(n);
+            el.replaceWith(now);
+            toast('관심을 해제했어요', '', { label: '되돌리기', run: async () => {
+              try {
+                const d = await api(`/api/notices/${n.id}/deal`, { method: 'POST' });
+                n.deal = { id: d.id, status: d.status, statusLabel: d.statusLabel, assigneeName: d.assignee?.name };
+                now.replaceWith(row(n));
+              } catch (err) { toast(err.message, 'err'); }
+            } });
+          } catch (err) { toast(err.message, 'err'); heart.disabled = false; }
+          return;
+        }
         if (n.deal) { open(); return; }
         heart.disabled = true;
         try {

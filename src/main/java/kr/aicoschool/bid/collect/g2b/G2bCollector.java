@@ -31,6 +31,8 @@ import java.util.Map;
  *   거기 나온 공고에 "강원제한" 표시를 붙인다. 강원도 옛 코드 42 와 새 코드 51 중 실제 공고가 어느 쪽을 쓰는지
  *   [미확인]이라 둘 다 부른다. 목록과 합칠 때는 공고 키당 한 건, 표시는 합집합.
  * - 계약 방식 표시(소액수의·고난도)와 GICA 표시는 G2bTagRules.
+ * - 같은 구간의 면허제한(LicenseLimit02)·참가가능지역(PrtcptPsblRgn02)을 받아 원본에 _licenseLimits·_regions 로 붙인다
+ *   → 자격 판정(company.Eligibility). 이 둘이 실패해도 공고 수집은 계속(판정만 빠짐).
  *
  * 호출 수 어림 (개발 키 한도: 오퍼레이션마다 하루 1,000번):
  *   1시간 수집 한 번의 구간은 약 2시간(겹침 60분 포함). 100건씩 받으므로
@@ -51,6 +53,9 @@ public class G2bCollector implements SourceCollector {
     static final Map<String, String> REGION_OPERATIONS = Map.of(
             "getBidPblancListInfoServcPPSSrch02", "용역",
             "getBidPblancListInfoThngPPSSrch02", "물품");
+    static final String LICENSE_OP = "getBidPblancListInfoLicenseLimit02";
+    static final String REGION_LIMIT_OP = "getBidPblancListInfoPrtcptPsblRgn02";
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(G2bCollector.class);
     /** 참가제한지역코드: 42 강원도(옛), 51 강원특별자치도 (참고문서 코드표) */
     static final List<String> GANGWON_REGION_CODES = List.of("42", "51");
     private static final int ROWS = 100;
@@ -89,20 +94,71 @@ public class G2bCollector implements SourceCollector {
     public List<NoticeDraft> fetch(CollectWindow window) {
         List<NoticeDraft> out = new ArrayList<>();
         for (CollectWindow part : window.split(MAX_SPAN)) {
+            Limits limits = limits(part);
             for (var op : OPERATIONS.entrySet()) {
                 for (JsonNode item : fetchAll(op.getKey(), op.getValue(), part, null)) {
-                    out.add(toDraft(item, op.getValue()));
+                    out.add(toDraft(limits.attach(item), op.getValue()));
                 }
             }
             for (var op : REGION_OPERATIONS.entrySet()) {
                 for (String region : GANGWON_REGION_CODES) {
                     for (JsonNode item : fetchAll(op.getKey(), op.getValue(), part, region)) {
-                        out.add(withTag(toDraft(item, op.getValue()), Tags.GANGWON_ONLY));
+                        out.add(withTag(toDraft(limits.attach(item), op.getValue()), Tags.GANGWON_ONLY));
                     }
                 }
             }
         }
         return merge(out);
+    }
+
+    /** 공고번호+차수별 면허 제한·참가 가능 지역. */
+    record Limits(Map<String, List<JsonNode>> licenses, Map<String, List<String>> regions) {
+
+        static String key(JsonNode item) {
+            return Parse.text(item, "bidNtceNo") + "|" + Parse.text(item, "bidNtceOrd");
+        }
+
+        JsonNode attach(JsonNode item) {
+            if (!(item instanceof tools.jackson.databind.node.ObjectNode o)) {
+                return item;
+            }
+            List<JsonNode> ls = licenses.get(key(item));
+            List<String> rs = regions.get(key(item));
+            if (ls != null) {
+                var arr = o.putArray("_licenseLimits");
+                for (JsonNode l : ls) {
+                    arr.addObject().put("group", Parse.text(l, "lmtGrpNo") == null ? "1" : Parse.text(l, "lmtGrpNo"))
+                            .put("name", Parse.text(l, "lcnsLmtNm"));
+                }
+            }
+            if (rs != null) {
+                var arr = o.putArray("_regions");
+                rs.forEach(arr::add);
+            }
+            return o;
+        }
+    }
+
+    Limits limits(CollectWindow part) {
+        Map<String, List<JsonNode>> lic = new java.util.HashMap<>();
+        Map<String, List<String>> rgn = new java.util.HashMap<>();
+        try {
+            for (JsonNode l : fetchAll(LICENSE_OP, "면허제한", part, null)) {
+                if (Parse.text(l, "lcnsLmtNm") != null) {
+                    lic.computeIfAbsent(Limits.key(l), k -> new ArrayList<>()).add(l);
+                }
+            }
+            for (JsonNode r : fetchAll(REGION_LIMIT_OP, "참가가능지역", part, null)) {
+                String name = Parse.text(r, "prtcptPsblRgnNm");
+                if (name != null) {
+                    List<String> list = rgn.computeIfAbsent(Limits.key(r), k -> new ArrayList<>());
+                    if (!list.contains(name)) list.add(name);
+                }
+            }
+        } catch (RuntimeException e) {
+            log.warn("나라장터 면허·지역 제한을 못 받아 이번 구간은 자격 판정 없이 저장: {}", e.getMessage());
+        }
+        return new Limits(lic, rgn);
     }
 
     private List<JsonNode> fetchAll(String operation, String division, CollectWindow part, String region) {
@@ -205,6 +261,14 @@ public class G2bCollector implements SourceCollector {
         return DataGoKr.standard("나라장터", json, body, List.of("00"));
     }
 
+    private static String regions(JsonNode item) {
+        List<String> out = new ArrayList<>();
+        for (JsonNode r : item.path("_regions")) {
+            out.add(r.asString());
+        }
+        return out.isEmpty() ? null : String.join(", ", out);
+    }
+
     NoticeDraft toDraft(JsonNode item, String division) {
         String no = Parse.text(item, "bidNtceNo");
         String ord = Parse.text(item, "bidNtceOrd");
@@ -230,7 +294,7 @@ public class G2bCollector implements SourceCollector {
                 Parse.text(item, "ntceInsttNm"),
                 Parse.text(item, "dminsttNm"),
                 kind == null ? division : division + " · " + kind,
-                null, // 참가가능지역은 별도 오퍼레이션 → 추가 출처 조사 뒤에 붙임
+                regions(item), // 참가 가능 지역(별도 오퍼레이션에서 받아 붙인 것)
                 Parse.instant(Parse.text(item, "bidNtceDt"), props.zone()),
                 Parse.deadline(Parse.text(item, "bidClseDt"), props.zone()),
                 url,

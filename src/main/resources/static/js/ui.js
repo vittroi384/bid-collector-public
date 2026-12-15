@@ -95,10 +95,11 @@ export function pct(r) {
 
 // 표시 색은 뜻별로 하나씩: 지역 제한(파랑)·교육(남보라)·소액(초록)·GICA·SW(청록)·사전규격(주황)·고난도(진회색)·정정 등(회색)·취소(빨강 테두리)
 const TAG_TONE = { '강원제한': 'region', '강원교육': 'edu', '소액수의': 'small', 'GICA': 'teal', 'SW사업': 'teal',
-  '사전규격': 'prespec', '고난도': 'hard', '정정': 'quiet', '마감 확인 필요': 'quiet', '취소': 'cancel' };
+  '사전규격': 'prespec', '고난도': 'hard', '정정': 'quiet', '마감 확인 필요': 'quiet', '취소': 'cancel',
+  '자격 맞음': 'green', '자격 없음': 'red', '면허 확인': 'orange' };
 // 영업이 먼저 보는 표시 순서. 목록 한 줄에는 3개까지, 나머지는 +N
 // 취소는 맨 앞(보이면 바로 알게), 정정·마감 확인 필요는 맨 뒤(작은 회색). 마감 확인 필요는 D-day 점선 테두리로도 보인다
-const TAG_PRIORITY = ['취소', '강원제한', '소액수의', 'GICA', '강원교육', '사전규격', 'SW사업', '고난도'];
+const TAG_PRIORITY = ['취소', '자격 없음', '강원제한', '소액수의', 'GICA', '강원교육', '자격 맞음', '사전규격', 'SW사업', '고난도', '면허 확인'];
 const TAG_LAST = ['정정', '마감 확인 필요'];  // 마감 확인 필요: 그림 글자 읽기(OCR)로 찾은 마감일
 export function topTags(tags, max = 3) {
   const known = TAG_PRIORITY.filter(t => tags.includes(t));
@@ -172,11 +173,13 @@ export function tagEl(t) {
 }
 
 let toastWrap;
-export function toast(msg, kind = '') {
+/** action: { label, run } 을 주면 알림 안에 버튼(예: 되돌리기)을 달고 조금 더 오래 둔다. */
+export function toast(msg, kind = '', action = null) {
   if (!toastWrap) { toastWrap = h('div', { class: 'toast-wrap', role: 'status', 'aria-live': 'polite' }); document.body.append(toastWrap); }
-  const t = h('div', { class: 'toast ' + kind }, msg);
+  const t = h('div', { class: 'toast ' + kind }, msg,
+    action ? h('button', { class: 'toast-act', type: 'button', onclick: () => { t.remove(); action.run(); } }, action.label) : '');
   toastWrap.append(t);
-  setTimeout(() => t.remove(), 2800);
+  setTimeout(() => t.remove(), action ? 5000 : 2800);
 }
 
 /** 지우기 같은 되돌릴 수 없는 일 전에 묻기. 대상 이름을 문구에 넣는다. */

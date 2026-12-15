@@ -30,6 +30,10 @@ class KeywordIT extends WebTestBase {
             mvc.perform(post("/api/keywords").with(as(u)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"kind\":\"EXCLUDE\",\"word\":\" 서가 \"}")).andExpect(status().isConflict());
             mvc.perform(post("/api/keywords").with(as(u)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"kind\":\"CATEGORY\",\"category\":\"드론\",\"word\":\"드 론\"}"))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.message").value("띄어쓰기만 다른 \"드론\"가 이미 있어요. 띄어쓰기는 무시하고 찾아서 같은 키워드예요"));
+            mvc.perform(post("/api/keywords").with(as(u)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"kind\":\"CATEGORY\",\"word\":\"분야 없음\"}")).andExpect(status().isBadRequest());
             mvc.perform(post("/api/keywords").with(as(u)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"kind\":\"EXCLUDE\",\"word\":\"\"}")).andExpect(status().isBadRequest());

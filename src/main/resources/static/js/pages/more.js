@@ -13,5 +13,7 @@ export async function render(root, ctx) {
       link('#/collect', 'database', '수집 현황'),
       me.role === 'ADMIN' && link('#/activity', 'history', '활동 기록'),
       me.role === 'ADMIN' && link('#/users', 'users', '사용자 관리'),
+      me.role === 'ADMIN' && link('#/company', 'building-2', '회사 정보·보고'),
+      me.role === 'ADMIN' && h('a', { class: 'nav-item', href: '/grafana/', target: '_blank', rel: 'noopener' }, icon('external-link'), h('span', { style: { flex: 1 } }, '서버 감시'), icon('chevron-right', 'sm')),
       h('button', { class: 'nav-item', style: { width: '100%', border: 0, background: 'none', cursor: 'pointer' }, onclick: ctx.logout }, icon('log-out'), h('span', { style: { flex: 1, textAlign: 'left' } }, '로그아웃'))));
 }

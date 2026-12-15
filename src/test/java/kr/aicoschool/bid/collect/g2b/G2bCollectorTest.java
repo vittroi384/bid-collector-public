@@ -103,6 +103,20 @@ class G2bCollectorTest {
             {"response":{"header":{"resultCode":"00","resultMsg":"정상"},"body":{"items":"","numOfRows":100,"pageNo":1,"totalCount":0}}}
             """;
 
+    // 면허제한·참가가능지역 응답 모양(2026-12-15 서버에서 실제로 받아 본 것과 같은 필드)
+    private static final String LICENSES = """
+            {"response":{"header":{"resultCode":"00","resultMsg":"정상"},"body":{"items":[
+              {"bidNtceNo":"R26BK00000002","bidNtceOrd":"000","lmtGrpNo":"1","lmtSno":"1","lcnsLmtNm":"소프트웨어사업자/1468","bsnsDivNm":"용역"},
+              {"bidNtceNo":"R26BK00000002","bidNtceOrd":"000","lmtGrpNo":"2","lmtSno":"2","lcnsLmtNm":"정보통신공사업/0036","bsnsDivNm":"용역"},
+              {"bidNtceNo":"R26BK99999999","bidNtceOrd":"000","lmtGrpNo":"1","lmtSno":"1","lcnsLmtNm":"건축공사업/0001","bsnsDivNm":"용역"}],
+              "numOfRows":100,"pageNo":1,"totalCount":3}}}
+            """;
+    private static final String REGIONS = """
+            {"response":{"header":{"resultCode":"00","resultMsg":"정상"},"body":{"items":[
+              {"bidNtceNo":"R26BK00000002","bidNtceOrd":"000","lmtSno":"1","prtcptPsblRgnNm":"강원특별자치도","bsnsDivNm":"용역"}],
+              "numOfRows":100,"pageNo":1,"totalCount":1}}}
+            """;
+
     @Test
     void 지역제한_조회에_나온_공고는_목록과_합쳐_강원제한_표시() {
         var builder = RestClient.builder();
@@ -119,6 +133,8 @@ class G2bCollectorTest {
                 .andRespond(withSuccess(EMPTY, MediaType.APPLICATION_JSON));
         server.expect(ExpectedCount.twice(), requestTo(containsString("/getBidPblancListInfoThngPPSSrch02?")))
                 .andRespond(withSuccess(EMPTY, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(containsString("/getBidPblancListInfoLicenseLimit02?"))).andRespond(withSuccess(LICENSES, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(containsString("/getBidPblancListInfoPrtcptPsblRgn02?"))).andRespond(withSuccess(REGIONS, MediaType.APPLICATION_JSON));
 
         var c = new G2bCollector(builder.build(), json, new BidProperties(ZoneId.of("Asia/Seoul"),
                 new BidProperties.Collect("", 7, 60), new BidProperties.Keys("k", "", "")));
@@ -126,6 +142,10 @@ class G2bCollectorTest {
 
         server.verify();
         assertThat(drafts).hasSize(1);
+        // 면허 제한(그룹 2개)·참가 가능 지역이 원본에 붙고, 지역은 목록 칸에도
+        assertThat(drafts.getFirst().region()).isEqualTo("강원특별자치도");
+        assertThat(drafts.getFirst().raw()).contains("\"_licenseLimits\"", "소프트웨어사업자/1468", "정보통신공사업/0036", "\"_regions\"")
+                .doesNotContain("건축공사업");
         assertThat(drafts.getFirst().sourceKey()).isEqualTo("R26BK00000002");
         // 예시의 공고기관이 강원특별자치도교육청이라 강원교육도 붙는다
         assertThat(drafts.getFirst().tags()).containsExactly(Tags.SMALL_CONTRACT, Tags.GICA, Tags.GANGWON_EDU, Tags.GANGWON_ONLY);

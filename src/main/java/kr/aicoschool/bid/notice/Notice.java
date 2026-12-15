@@ -36,6 +36,8 @@ public class Notice {
     private List<String> tags = new ArrayList<>();
     private boolean excluded;
     private String excludedBy;
+    private Long hiddenBy;
+    private Instant hiddenAt;
     private String raw;
     private Instant firstSeenAt;
     private Instant lastSeenAt;
@@ -83,10 +85,31 @@ public class Notice {
         return changed;
     }
 
-    public void classify(List<String> categories, String excludedBy) {
+    /** 사람이 "관련 없음"으로 숨긴 공고의 제외 표시. 키워드 분류보다 먼저다 */
+    public static final String HIDDEN = "숨김";
+
+    /** 키워드 분류 결과를 넣는다. 숨긴 공고는 계속 제외로 둔다. 바뀌었으면 true */
+    public boolean classify(List<String> categories, String excludedBy) {
+        String by = hiddenAt != null ? HIDDEN : excludedBy;
+        boolean changed = !Objects.equals(this.categories, categories) || !Objects.equals(this.excludedBy, by);
         this.categories = new ArrayList<>(categories);
-        this.excluded = excludedBy != null;
-        this.excludedBy = excludedBy;
+        this.excluded = by != null;
+        this.excludedBy = by;
+        return changed;
+    }
+
+    public void hide(long userId, Instant now) {
+        hiddenBy = userId;
+        hiddenAt = now;
+        excluded = true;
+        excludedBy = HIDDEN;
+    }
+
+    /** 숨김을 풀고 지금 키워드로 다시 분류한다 */
+    public void unhide(List<String> categories, String excludedBy) {
+        hiddenBy = null;
+        hiddenAt = null;
+        classify(categories, excludedBy);
     }
 
     public Long getId() { return id; }
@@ -107,4 +130,6 @@ public class Notice {
     public String getExcludedBy() { return excludedBy; }
     public Instant getFirstSeenAt() { return firstSeenAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public Long getHiddenBy() { return hiddenBy; }
+    public Instant getHiddenAt() { return hiddenAt; }
 }

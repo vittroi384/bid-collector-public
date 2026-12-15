@@ -24,7 +24,15 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+
+import javax.sql.DataSource;
 import java.io.IOException;
+import java.time.Clock;
+import java.util.UUID;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -39,7 +47,8 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, kr.aicoschool.bid.ops.MetricsAccess metricsAccess) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, kr.aicoschool.bid.ops.MetricsAccess metricsAccess,
+                                    DeviceLoginService deviceLogin) throws Exception {
         RequestMatcher apiPath = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
         AuthenticationEntryPoint apiEntry = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
         AuthenticationEntryPoint loginEntry = new LoginUrlAuthenticationEntryPoint("/login.html");
@@ -65,6 +74,8 @@ public class SecurityConfig {
                 .logout(l -> l
                         .logoutUrl("/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+                // 로그인 화면의 "이 기기에서 로그인 유지"(remember-me=on) → DeviceLoginService
+                .rememberMe(r -> r.rememberMeServices(deviceLogin))
                 .csrf(c -> c.spa())
                 // 토큰은 늦게 만들어져 쿠키가 안 써질 수 있다 → 요청마다 한 번 읽어 XSRF-TOKEN 쿠키가 늘 있게
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
@@ -87,6 +98,19 @@ public class SecurityConfig {
             }
             chain.doFilter(req, res);
         }
+    }
+
+    @Bean
+    PersistentTokenRepository deviceLoginTokens(DataSource dataSource) {
+        JdbcTokenRepositoryImpl repo = new JdbcTokenRepositoryImpl();
+        repo.setDataSource(dataSource);
+        return repo;
+    }
+
+    /** 키는 이 앱 안에서만 쓰여(쿠키에 안 들어감) 켤 때마다 새로 만들어도 된다. */
+    @Bean
+    DeviceLoginService deviceLogin(UserDetailsService users, PersistentTokenRepository tokens, JdbcTemplate jdbc, Clock clock) {
+        return new DeviceLoginService(UUID.randomUUID().toString(), users, tokens, jdbc, clock);
     }
 
     @Bean

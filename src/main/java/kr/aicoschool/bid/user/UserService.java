@@ -4,6 +4,7 @@ import kr.aicoschool.bid.web.ApiError;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +19,13 @@ public class UserService {
     private final AppUserRepository users;
     private final PasswordEncoder encoder;
     private final Clock clock;
+    private final PersistentTokenRepository deviceLogins;
 
-    public UserService(AppUserRepository users, PasswordEncoder encoder, Clock clock) {
+    public UserService(AppUserRepository users, PasswordEncoder encoder, Clock clock, PersistentTokenRepository deviceLogins) {
         this.users = users;
         this.encoder = encoder;
         this.clock = clock;
+        this.deviceLogins = deviceLogins;
     }
 
     /** 로그인한 사람. 세션은 있는데 계정이 지워졌거나 막혔으면 401. */
@@ -67,6 +70,9 @@ public class UserService {
         }
         if (active != null) {
             u.setActive(active);
+            if (!active) {
+                deviceLogins.removeUserTokens(u.getUsername());  // 기기에 유지된 로그인도 끊는다
+            }
         }
         if (role != null) {
             u.setRole(role);
@@ -77,6 +83,7 @@ public class UserService {
         if (password != null && !password.isEmpty()) {
             checkPassword(password);
             u.setPasswordHash(encoder.encode(password));
+            deviceLogins.removeUserTokens(u.getUsername());  // 비밀번호를 바꾸면 다른 기기는 다시 로그인
         }
         return u;
     }

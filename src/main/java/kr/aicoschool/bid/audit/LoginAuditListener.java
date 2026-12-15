@@ -4,6 +4,7 @@ import kr.aicoschool.bid.user.AppUser;
 import kr.aicoschool.bid.user.AppUserRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.RememberMeAuthenticationToken;
 import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,9 @@ public class LoginAuditListener {
 
     @EventListener
     public void success(AuthenticationSuccessEvent e) {
+        if (e.getAuthentication() instanceof RememberMeAuthenticationToken) {
+            return;  // 기기에 유지된 로그인이 세션을 다시 여는 건 기록 안 함(30분마다 쌓임)
+        }
         String name = e.getAuthentication().getName();
         Long id = users.findByUsername(AppUser.normalize(name)).map(AppUser::getId).orElse(null);
         audit.record(id, name, AuditAction.LOGIN, null, null);

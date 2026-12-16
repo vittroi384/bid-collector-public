@@ -19,7 +19,7 @@ import java.util.zip.ZipInputStream;
  *   표 칸도 문단이라 "접수기간" 칸과 날짜 칸은 다음 줄이 된다(DeadlineText 가 머리 줄 아래를 본다).
  * - 내려받은 파일 크기와 풀어낸 크기에 한도를 둔다(이상한 파일이 메모리를 다 쓰지 않게). 넘거나 못 읽으면 null.
  */
-final class Hwpx {
+public final class Hwpx {
 
     static final int MAX_FILE = 5 * 1024 * 1024;
     static final int MAX_XML = 20 * 1024 * 1024;
@@ -30,7 +30,7 @@ final class Hwpx {
     private Hwpx() {
     }
 
-    static String text(byte[] file) {
+    public static String text(byte[] file) {
         if (file == null || file.length == 0 || file.length > MAX_FILE) {
             return null;
         }

@@ -943,3 +943,10 @@ details summary::-webkit-details-marker { display: none; }
 .kw-preview ul { margin: 6px 0 0; padding-left: 18px; }
 .kw-preview li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hidden-bar { background: var(--gray-weak); color: var(--text-2); margin-bottom: 12px; flex-wrap: wrap; }
+
+/* AI 판정 칸(공고 자세히) */
+.ai-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ai-head .sub { font-size: 13px; }
+.ai-list ul { margin: 4px 0 8px; padding-left: 18px; }
+.ai-list li { margin: 2px 0; }
+.ai-draft { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line, #e5e8eb); }

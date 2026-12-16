@@ -108,7 +108,7 @@ export async function render(root, ctx, rest) {
         h('span', {}, '마감일은 그림에서 읽은 날짜예요. 원문에서 꼭 확인해 주세요')) : '');
 
     const moreCol = h('div', { class: 'd-more' },
-      priceSection(), filesSection(), awardSection(), prespecBar(), duplicatesSection(),
+      aiCard, priceSection(), filesSection(), awardSection(), prespecBar(), duplicatesSection(),
       h('details', { class: 'card raw-card' }, h('summary', {}, icon('code', 'sm'), '받은 원본 데이터 보기'), h('pre', { class: 'raw' }, pretty(n.raw))));
     const deal = h('aside', { class: 'card d-deal', 'aria-label': '영업 진행' }, dealSection());
     holder.removeAttribute('aria-busy');
@@ -165,6 +165,64 @@ export async function render(root, ctx, rest) {
   }
 
   const block = (title, ...kids) => h('section', { class: 'card d-block' }, h('h2', { class: 'd-title' }, title), kids);
+
+  // AI 판정·서식 초안(V37). 키가 없고 판정 기록도 없으면 칸 자체를 안 보인다. draw() 를 다시 해도 같은 칸을 쓴다
+  const aiCard = h('section', { class: 'card d-block', hidden: true, 'aria-label': 'AI 판정' });
+  const VERDICT_TONE = { '추천': 'green', '검토': 'blue', '제외': 'quiet' };
+  let aiPoll = null;
+  async function loadAi() {
+    let a;
+    try { a = await api(`/api/notices/${noticeId}/ai`); } catch { return; }
+    drawAi(a);
+  }
+  function drawAi(a) {
+    clearTimeout(aiPoll);
+    const j = a.judge;
+    if (!a.enabled && !j && !a.draft) { aiCard.hidden = true; return; }
+    aiCard.hidden = false;
+    const list = (title, items) => items && items.length ? h('div', { class: 'ai-list' }, h('div', { class: 'section-title' }, title),
+      h('ul', {}, items.map(x => h('li', {}, x)))) : '';
+    const judgeBtn = a.enabled ? h('button', { class: 'btn sm weak', onclick: async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'AI 가 공고문을 읽는 중… (1분 안팎)';
+      try { drawAi(await api(`/api/notices/${noticeId}/ai/judge`, { method: 'POST' })); toast('AI 판정을 새로 받았어요'); }
+      catch (err) { toast(err.message, 'err'); b.disabled = false; b.textContent = 'AI 판정 다시 받기'; }
+    } }, icon('sparkles', 'sm'), j && j.judgedAt ? 'AI 판정 다시 받기' : 'AI 판정 받기') : '';
+    let body;
+    if (j && j.judgedAt) {
+      body = [
+        h('div', { class: 'ai-head' }, h('span', { class: 'tag ' + (VERDICT_TONE[j.verdict] || '') }, j.verdict), h('b', { class: 'num' }, j.score + '점'),
+          h('span', { class: 'sub' }, (j.docName ? j.docName + ' 읽고 판단' : '공고 정보만 보고 판단') + ' · ' + relTime(j.judgedAt))),
+        h('p', {}, j.reason), list('맞는 점', j.fit), list('걸리는 점', j.risks)];
+    } else if (j) {
+      body = h('p', { class: 'sub' }, `1차(제목으로 거르기): ${j.screenPass ? '통과' : '제외'} · ${j.screenReason || ''}`);
+    } else {
+      body = h('p', { class: 'sub' }, '아직 AI 판정이 없어요. 새 공고는 수집 때 자동으로 봐요');
+    }
+    aiCard.replaceChildren(h('h2', { class: 'd-title' }, 'AI 판정'), h('div', {}, body), h('div', { class: 'btn-row' }, judgeBtn), draftPart(a));
+  }
+  function draftPart(a) {
+    const d = a.draft;
+    const make = a.draftReady ? h('button', { class: 'btn sm', onclick: async e => {
+      e.currentTarget.disabled = true;
+      try { drawAi(await api(`/api/notices/${noticeId}/ai/draft`, { method: 'POST' })); } catch (err) { toast(err.message, 'err'); e.currentTarget.disabled = false; }
+    } }, icon('file-text', 'sm'), d ? '초안 다시 만들기' : '서식·제안서 초안 만들기') : '';
+    let state = '';
+    if (d && (d.status === 'QUEUED' || d.status === 'RUNNING')) {
+      state = h('p', { class: 'sub', role: 'status' }, '초안을 만드는 중이에요(2~5분). 이 화면을 떠나도 계속 만들어요');
+      aiPoll = setTimeout(() => { if (aiCard.isConnected) loadAi(); }, 5000);
+      return h('div', { class: 'ai-draft' }, h('div', { class: 'section-title' }, '서식 초안'), state);
+    }
+    if (d && d.status === 'DONE') {
+      state = h('div', {}, h('a', { class: 'btn sm primary', href: `/api/ai/drafts/${d.id}/file` }, icon('download', 'sm'), '초안 받기(zip)'),
+        h('p', { class: 'sub', style: { fontSize: '13px', marginTop: '6px' } }, `${d.message} · ${relTime(d.finishedAt)}${d.requestedByName ? ' · ' + d.requestedByName : ''}`));
+    } else if (d && d.status === 'FAILED') {
+      state = h('p', { class: 'sub', style: { color: 'var(--red-text)' } }, d.message || '초안을 만들지 못했어요');
+    }
+    if (!make && !state) return '';
+    return h('div', { class: 'ai-draft' }, h('div', { class: 'section-title' }, '서식 초안'), state,
+      h('div', { class: 'btn-row' }, make),
+      h('p', { class: 'hint-sm' }, '첨부 한글 서식의 빈 칸을 회사 정보로 채우고 제안서 초안(hwpx)을 만들어요. 모르는 값은 [확인 필요]로 남기니 꼭 검토 후 제출해 주세요'));
+  }
 
   // 참가 자격: 나라장터 면허 제한·참가 가능 지역을 회사 정보와 맞춘 결과
   function eligibilityRow() {
@@ -349,6 +407,7 @@ export async function render(root, ctx, rest) {
   }
 
   draw();
+  loadAi();
 }
 
 function bizno(s) {

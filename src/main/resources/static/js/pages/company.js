@@ -100,5 +100,36 @@ export async function render(root) {
       toggle('monthlyReport', '매월 1일 오전 8시 월간 영업 보고'),
       h('div', { class: 'btn-row' }, reportBtns('monthly')),
       h('div', { class: 'section-title', style: { margin: '14px 0 8px' } }, '받는 사람'),
-      listEditor('reportRecipients', { placeholder: '메일 주소', max: 120 }))));
+      listEditor('reportRecipients', { placeholder: '메일 주소', max: 120 }))),
+    aiSection());
+}
+
+/** AI 참고 글(회사 소개·실적·강점)과 이번 달 AI 사용량. 따로 저장한다 */
+function aiSection() {
+  const box = h('section', { class: 'card', style: { marginTop: '16px' } }, h('p', { class: 'sub' }, '불러오는 중…'));
+  Promise.all([api('/api/ai/status'), api('/api/ai/context')]).then(([st, c]) => {
+    const ta = h('textarea', { class: 'textarea', id: 'ai-context', rows: 12, maxlength: 20000, value: c.text,
+      placeholder: '예) 강원 원주의 AI·코딩 교육 회사. 2019년 설립, 상시 인원 12명.\n주요 실적: 2025 강원도교육청 AI 캠프 운영(5천만 원), …\n강점: 에듀테크 장비 보유, 강사 30명 풀, …\n안 하는 일: 물품 납품, 공사' });
+    ta.value = c.text;
+    const save = h('button', { class: 'btn primary sm', onclick: async () => {
+      save.disabled = true;
+      try { await api('/api/ai/context', { method: 'PUT', body: { text: ta.value } }); toast('AI 참고 글을 저장했어요'); }
+      catch (e) { toast(e.message, 'err'); }
+      save.disabled = false;
+    } }, icon('check', 'sm'), 'AI 참고 글 저장');
+    const usd = v => '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+    box.replaceChildren(
+      h('div', { class: 'card-title' }, h('h2', {}, 'AI 참고 글')),
+      h('div', { class: st.enabled ? 'banner' : 'banner warn', role: 'note', style: { marginBottom: '12px' } },
+        icon(st.enabled ? 'circle-check' : 'circle-alert', 'sm'),
+        h('span', {}, st.enabled
+          ? `AI 켜짐 · 이번 달 추정 ${usd(st.monthCostUsd)} / 예산 ${usd(st.monthlyBudgetUsd)} · 오늘 자세히 판정 ${st.judgedToday}/${st.judgePerDay}건`
+            + (st.hwpTool ? '' : ' · 한글 서식 도구가 없어 초안은 꺼져 있어요')
+          : 'AI 키가 아직 없어 꺼져 있어요. 키를 넣기 전에 미리 적어 둬도 돼요')),
+      h('p', { class: 'sub', style: { fontSize: '14px', marginBottom: '12px' } },
+        'AI 가 공고를 고르고 서식 초안을 쓸 때 읽는 회사 소개예요. 하는 일·실적·인원·강점·안 하는 일을 적을수록 정확해져요. 여기 적은 글은 판정할 때 Anthropic(Claude)으로 보내져요'),
+      h('label', { for: 'ai-context', class: 'sr-only' }, 'AI 참고 글'), ta,
+      h('div', { class: 'btn-row', style: { justifyContent: 'flex-end', marginTop: '8px' } }, save));
+  }).catch(e => box.replaceChildren(h('p', { class: 'sub' }, 'AI 정보를 불러오지 못했어요. ' + e.message)));
+  return box;
 }

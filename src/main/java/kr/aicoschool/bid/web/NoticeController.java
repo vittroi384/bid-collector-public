@@ -93,6 +93,7 @@ public class NoticeController {
                                  @RequestParam(defaultValue = "false") boolean hideLinkedPrespec,
                                  @RequestParam(defaultValue = "false") boolean collapseDuplicates,
                                  @RequestParam(defaultValue = "true") boolean relevantOnly,
+                                 @RequestParam(defaultValue = "false") boolean aiPick,
                                  @RequestParam(defaultValue = "DEADLINE") NoticeQuery.Sort sort,
                                  @RequestParam(defaultValue = "0") int page,
                                  @RequestParam(defaultValue = "30") int size,
@@ -102,7 +103,7 @@ public class NoticeController {
         }
         Long me = mine ? users.current(auth).getId() : null;
         var f = new NoticeQuery.Filter(q, clean(category), clean(tag), source, includeExcluded, includeCanceled, openOnly,
-                deadlineFrom, deadlineTo, mine, hasDeal, sort, page, size, hideLinkedPrespec, collapseDuplicates, relevantOnly);
+                deadlineFrom, deadlineTo, mine, hasDeal, sort, page, size, hideLinkedPrespec, collapseDuplicates, relevantOnly, aiPick);
         return query.search(f, me);
     }
 

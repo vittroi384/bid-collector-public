@@ -67,6 +67,9 @@ class MetricsIT {
                 .andExpect(content().string(containsString("bid_collect_duration_seconds_sum{application=\"bid-collector\",source=\"G2B\"} 42.0")))
                 .andExpect(content().string(containsString("bid_collect_api_errors_total{application=\"bid-collector\",code=\"22\",source=\"KSTARTUP\"} 1.0")))
                 .andExpect(content().string(containsString("bid_collect_last_failed{application=\"bid-collector\",source=\"KSTARTUP\"} 1.0")))
+                .andExpect(content().string(containsString("bid_ai_enabled{application=\"bid-collector\"} 0.0")))
+                .andExpect(content().string(containsString("bid_ai_calls_total{application=\"bid-collector\",outcome=\"ok\",purpose=\"judge\"} 0.0")))
+                .andExpect(content().string(containsString("bid_ai_month_budget_usd{application=\"bid-collector\"} 100.0")))
                 .andExpect(content().string(containsString("bid_collect_last_success_age_seconds{application=\"bid-collector\",source=\"G2B\"}")))
                 .andExpect(content().string(containsString("jvm_memory_used_bytes")));
 

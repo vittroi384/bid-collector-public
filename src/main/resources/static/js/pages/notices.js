@@ -17,7 +17,12 @@ const state = {
   tag: [], category: [], source: [], deadlineFrom: '', deadlineTo: '',
   hideLinkedPrespec: true, collapseDuplicates: true,   // 기본 켜짐: 본공고 나온 사전규격 숨김, 여러 출처 같은 공고 한 줄로
   relevantOnly: true,   // 기본 켜짐: 우리 회사 관련 공고만(분야 키워드·강원제한·강원교육·강원). 끄면 "전체 공고 보기"
+  aiPick: false,        // AI 가 추천·검토로 본 공고만(AI 키가 있을 때만 칩이 보임)
 };
+/** AI 판정 칸: "AI 82" (추천 초록, 검토 파랑, 제외 회색) */
+const AI_TONE = { '추천': 'green', '검토': 'blue', '제외': 'quiet' };
+const aiTag = n => n.aiVerdict ? h('span', { class: 'tag ' + (AI_TONE[n.aiVerdict] || ''), title: 'AI 판정: ' + n.aiVerdict }, 'AI ' + (n.aiScore ?? n.aiVerdict)) : '';
+let aiOn = null;   // /api/ai/status 의 enabled(한 번만 물음)
 const ALWAYS_SEND = ['hideLinkedPrespec', 'collapseDuplicates', 'relevantOnly'];   // 기본이 켜짐이라 꺼도(false) 보내야 한다
 const defaults = JSON.stringify(state);
 const PAGE = 30;
@@ -257,6 +262,7 @@ export async function render(root, ctx) {
       ...QUICK_TAGS.map(t => quick(t, state.tag.includes(t), () => inList(state.tag, t))),
       quick('마감 임박', state.soon, () => { state.soon = !state.soon; }),
       quick('내 담당', state.mine, () => { state.mine = !state.mine; }),
+      aiOn || state.aiPick ? quick('AI 추천', state.aiPick, () => { state.aiPick = !state.aiPick; }) : '',
       // 고른 조건 수를 버튼에도: 칩 줄이 넘쳐 뒤 칩이 가려져도 조건이 걸려 있는 걸 알 수 있게
       h('button', { class: 'chip ghost', onclick: openFilters, 'aria-label': extra.length ? `필터 더 보기, 고른 조건 ${extra.length}개` : null },
         icon('sliders-horizontal', 'sm'), '필터 더 보기', extra.length ? h('span', { class: 'count-badge' }, extra.length) : ''),
@@ -354,7 +360,7 @@ export async function render(root, ctx) {
               onclick: e => { e.stopPropagation(); window.openOrg(n.organization); }, onkeydown: e => e.stopPropagation() }, shortOrg(n.organization))
             : h('span', {}, '기관 정보 없음'),
           n.categories.length ? [h('span', { class: 'dot', 'aria-hidden': 'true' }, '·'), h('span', {}, n.categories.join(', '))] : '',
-          shown.map(tagEl), more ? h('span', { class: 'tag' }, '+' + more) : '',
+          aiTag(n), shown.map(tagEl), more ? h('span', { class: 'tag' }, '+' + more) : '',
           n.excluded ? h('span', { class: 'tag red' }, '제외') : '',
           n.deal ? h('span', { class: 'status-pill st-' + n.deal.status }, n.deal.statusLabel + (n.deal.assigneeName ? ' · ' + n.deal.assigneeName : '')) : '')),
       h('div', { class: 'amount' + (n.amount ? '' : ' none') }, money(n.amount)),
@@ -370,7 +376,7 @@ export async function render(root, ctx) {
     return qs({ q: state.q, sort: state.sort, openOnly: !state.showClosed, mine: state.mine, hasDeal: state.hasDeal,
       includeExcluded: state.includeExcluded, includeCanceled: state.includeCanceled, tag: state.tag, category: state.category, source: state.source,
       deadlineFrom: state.deadlineFrom, deadlineTo: to, hideLinkedPrespec: String(state.hideLinkedPrespec), collapseDuplicates: String(state.collapseDuplicates),
-      relevantOnly: String(state.relevantOnly), page: p, size: PAGE });
+      relevantOnly: String(state.relevantOnly), aiPick: state.aiPick, page: p, size: PAGE });
   }
 
   /** 결과 수 옆 스위치: "우리 회사 관련 N건 · 전체 M건 보기". 켜면 전체 공고. 틀은 그대로 두고 숫자·켜짐만 바꾼다 */
@@ -473,6 +479,7 @@ export async function render(root, ctx) {
   if (facetsRes) facets = facetsRes;   // 못 받으면 더 보기 칩만 줄어든다
   saved = savedRes || [];
   drawChips();
+  if (aiOn === null) api('/api/ai/status').then(st => { aiOn = st.enabled; if (aiOn) drawChips(); }).catch(() => { aiOn = false; });
   let restore = null;
   try { restore = ctx.prev === 'notice' ? JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null') : null; } catch { restore = null; }
   if (restore) root.dataset.keepScroll = '1';

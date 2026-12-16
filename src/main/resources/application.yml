@@ -43,6 +43,18 @@ bid:
     public-url: ${BID_PUBLIC_URL:https://bid.example.com}   # 메일 속 링크가 열 주소
     daily-cron: "0 0 8 * * *"
     monthly-cron: "0 5 8 1 * *"
+  ai:                                # AI 판정·서식 초안(Claude). 키가 비면 AI 기능 전부 꺼짐(화면에도 안 보임)
+    api-key: ${BID_ANTHROPIC_API_KEY:}
+    screen-model: ${BID_AI_SCREEN_MODEL:claude-haiku-5-5}   # 1차: 제목·기관만 보고 거르기(많이, 싸게)
+    deep-model: ${BID_AI_DEEP_MODEL:claude-opus-5-5}        # 2차 판정·서식 초안(적게, 깊게)
+    judge-per-day: ${BID_AI_JUDGE_PER_DAY:40}               # 2차 판정 하루 상한(넘으면 다음 날로)
+    monthly-budget-usd: ${BID_AI_MONTHLY_BUDGET_USD:100}    # 이번 달 추정 금액이 넘으면 AI 호출 멈춤
+    prices:                          # 100만 토큰당 달러(입력·출력·캐시 읽기·캐시 쓰기). 추정 금액 계산용, 실제 청구는 콘솔 기준
+      claude-haiku-5-5: [0.10, 0.50, 0.01, 0.125]
+      claude-sonnet-5-5: [2.00, 10.00, 0.10, 2.50]
+      claude-opus-5-5: [4.00, 20.00, 0.20, 5.00]
+  hwp:                               # 한글 문서 읽기·서식 채우기(python-hwpx). 명령이 없으면 hwp 만 못 읽고 hwpx·PDF 는 그대로
+    python: ${BID_HWP_PYTHON:python3}
   metrics:
     token: ${BID_METRICS_TOKEN:}     # 도커 안 VictoriaMetrics 가 /actuator/prometheus 를 긁을 때 쓰는 토큰(비우면 이 컴퓨터 안·관리자만)
 

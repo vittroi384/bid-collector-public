@@ -16,7 +16,7 @@ import java.util.List;
  * 강원도청 PDF 첨부: 글 층이 있으면 글을, 없으면(스캔본) 앞 몇 쪽을 그림으로 그려 OCR 에 넘긴다(PDFBox).
  * 크기 한도를 넘거나 못 읽으면 null·빈 목록.
  */
-final class Pdf {
+public final class Pdf {
 
     static final int MAX_FILE = 10 * 1024 * 1024;
     static final int OCR_PAGES = 3;
@@ -26,7 +26,7 @@ final class Pdf {
     }
 
     /** 글 층의 글. 글 층이 없거나(공백뿐) 못 읽으면 null. */
-    static String text(byte[] file) {
+    public static String text(byte[] file) {
         if (file == null || file.length == 0 || file.length > MAX_FILE) {
             return null;
         }

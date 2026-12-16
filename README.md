@@ -38,6 +38,8 @@
 - **영업 진행**: 관심 등록, 단계 이동(끌어 놓기·메뉴), 담당자, 메모, 써 낸 금액, 이력, 수주율
 - **일정·저장 검색·엑셀**: 마감 달력(.ics), 조건 저장과 새 공고 수, 지금 조건 그대로 엑셀
 - **기관 페이지**: 기관별 공고·낙찰 이력
+- **AI 공고 판정(선택, Claude API)**: 수집이 끝날 때마다 새 공고를 싼 모델(Haiku)이 제목·기관으로 1차로 거르고, 걸린 것만 깊은 모델(Opus)이 첨부 공고문까지 읽어 점수(0~100)·추천/검토/제외·맞는 점·걸리는 점을 남김. 목록에 "AI 추천" 필터, 회사 정보 화면의 "AI 참고 글"을 근거로 판단. 하루 상한·월 예산(추정 금액)으로 멈춤, 키가 없으면 전부 꺼짐
+- **서식·제안서 초안(선택)**: 공고 화면 버튼 → 첨부 한글 서식(hwp·hwpx)의 빈 칸을 회사 정보로 채운 hwpx와 제안서 초안 hwpx, 확인할 것 목록을 zip으로. 모르는 값은 `[확인 필요]`, 원본 서식은 값만 넣고 그대로(python-hwpx)
 - **참가 자격 판정**: 나라장터 면허 제한·참가 지역을 회사 정보(면허·지역)와 맞춰 자격 맞음·없음·면허 확인 필요를 표시하고 추천 점수에 반영
 - **써 낼 금액 참고**: 기초 금액 × 낙찰하한율, 같은 수요기관의 지난 평균 낙찰률로 어림 금액 표시
 - **제출 체크리스트**: 영업 건마다 제출 서류 목록, 회사 정보의 기본 서류에서 시작
@@ -70,7 +72,7 @@
 
 ## 데이터 모델 (ERD)
 
-테이블 14개 · 뷰 1 — 공고(핵심) / 수집·분류 / 연결·낙찰 / 영업 진행 / 계정·운영.
+테이블 17개 · 뷰 1 — 공고(핵심) / 수집·분류 / 연결·낙찰 / 영업 진행 / 계정·운영 / AI(`notice_ai` · `ai_usage` · `ai_draft`, V37). 아래 그림은 AI 표를 더하기 전 것.
 
 ![ERD](assets/erd.png)
 
@@ -119,6 +121,8 @@ export BID_ADMIN_USERNAME=admin BID_ADMIN_PASSWORD=...   # 첫 관리자
 
 - 예시 데이터로 보기: `./gradlew bootRun --args='--spring.profiles.active=demo'` — 가짜 공고·영업 기록과 계정(demo-admin 등, 비밀번호 `demo-pass-1234`)을 한 번 넣음(`DemoDataSeeder`)
 - OCR(선택): `BID_OCR_COMMAND`(tesseract 경로), `BID_OCR_TESSDATA`. 없으면 OCR 없이 동작
+- AI(선택): `BID_ANTHROPIC_API_KEY`(없으면 AI 기능 전부 꺼짐), `BID_AI_SCREEN_MODEL`(기본 claude-haiku-5-5)·`BID_AI_DEEP_MODEL`(기본 claude-opus-5-5)·`BID_AI_JUDGE_PER_DAY`(40)·`BID_AI_MONTHLY_BUDGET_USD`(100)
+- 한글 서식(선택): `BID_HWP_PYTHON` — python-hwpx 7.3.2 가 깔린 파이썬(기본 python3). 없으면 .hwp 읽기·서식 초안만 꺼짐
 - 모니터링(선택): `monitoring/docker-compose.yml` — VictoriaMetrics + Grafana
 
 ## 버전
@@ -129,5 +133,6 @@ export BID_ADMIN_USERNAME=admin BID_ADMIN_PASSWORD=...   # 첫 관리자
 | v3.0 | | GCP Cloud Run(수집) + BigQuery(적재) |
 | v3.x | 2026.09~10 | 비용·관리 통합을 위해 강사관리 시스템과 같은 AWS EC2로 이전 |
 | v4.0 | 2026.12 | Spring Boot 재구축, 출처 12곳, 영업관리 화면 |
+| v4.1 | 2026.12 | AI 공고 판정·서식 초안(Claude API, python-hwpx), 안드로이드 앱(TWA) |
 
 그림의 기술 로고는 [Simple Icons](https://simpleicons.org)(CC0), 일반 아이콘은 [Lucide](https://lucide.dev)(ISC)를 썼습니다.

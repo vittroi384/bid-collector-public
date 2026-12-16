@@ -30,7 +30,16 @@ public class NoticeQuery {
     public record Filter(String q, List<String> categories, List<String> tags, List<Source> sources,
                          boolean includeExcluded, boolean includeCanceled, boolean openOnly, LocalDate deadlineFrom, LocalDate deadlineTo,
                          boolean mine, boolean hasDeal, Sort sort, int page, int size,
-                         boolean hideLinkedPrespec, boolean collapseDuplicates, boolean relevantOnly) {
+                         boolean hideLinkedPrespec, boolean collapseDuplicates, boolean relevantOnly, boolean aiPick) {
+
+        /** aiPick(AI 판정 추천·검토만, V37 notice_ai) 을 더하기 전 모양. aiPick = false. */
+        public Filter(String q, List<String> categories, List<String> tags, List<Source> sources,
+                      boolean includeExcluded, boolean includeCanceled, boolean openOnly, LocalDate deadlineFrom, LocalDate deadlineTo,
+                      boolean mine, boolean hasDeal, Sort sort, int page, int size,
+                      boolean hideLinkedPrespec, boolean collapseDuplicates, boolean relevantOnly) {
+            this(q, categories, tags, sources, includeExcluded, includeCanceled, openOnly, deadlineFrom, deadlineTo,
+                    mine, hasDeal, sort, page, size, hideLinkedPrespec, collapseDuplicates, relevantOnly, false);
+        }
 
         /** relevantOnly(우리 회사 관련 공고만, notice.Relevance) 를 더하기 전 모양. 예전처럼 전체 공고. */
         public Filter(String q, List<String> categories, List<String> tags, List<Source> sources,
@@ -54,7 +63,7 @@ public class NoticeQuery {
 
         Filter withRelevantOnly(boolean on) {
             return new Filter(q, categories, tags, sources, includeExcluded, includeCanceled, openOnly, deadlineFrom, deadlineTo,
-                    mine, hasDeal, sort, page, size, hideLinkedPrespec, collapseDuplicates, on);
+                    mine, hasDeal, sort, page, size, hideLinkedPrespec, collapseDuplicates, on, aiPick);
         }
     }
 
@@ -64,7 +73,7 @@ public class NoticeQuery {
     public record Item(long id, Source source, String sourceLabel, String title, String organization, String kind,
                        String region, Instant postedAt, Instant deadlineAt, String detailUrl, Long amount,
                        List<String> categories, List<String> tags, boolean excluded, String excludedBy,
-                       DealBrief deal, int score, List<String> scoreReasons) {
+                       DealBrief deal, int score, List<String> scoreReasons, Integer aiScore, String aiVerdict) {
     }
 
     /** relevantTotal·allTotal: 같은 조건에서 관련 공고만 셌을 때와 전체를 셌을 때(화면의 "관련 N건 · 전체 M건 보기"). */
@@ -74,10 +83,12 @@ public class NoticeQuery {
     private static final String SELECT = """
             select n.id, n.source, n.title, n.organization, n.kind, n.region, n.posted_at, n.deadline_at, n.detail_url,
                    n.amount, n.categories, n.tags, n.excluded, n.excluded_by,
-                   d.id as deal_id, d.status as deal_status, d.assignee_id, u.display_name as assignee_name
+                   d.id as deal_id, d.status as deal_status, d.assignee_id, u.display_name as assignee_name,
+                   ai.score as ai_score, ai.verdict as ai_verdict
             from notice n
             left join deal d on d.notice_id = n.id
             left join app_user u on u.id = d.assignee_id
+            left join notice_ai ai on ai.notice_id = n.id
             """;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -155,7 +166,9 @@ public class NoticeQuery {
         if (!f.includeExcluded()) {
             w.add("n.excluded = false");
         }
-        if (f.relevantOnly()) {
+        if (f.aiPick()) {   // AI 가 추천·검토로 본 것만. 키워드에 안 걸린 공고도 보이게 relevantOnly 는 안 건다
+            w.add("exists (select 1 from notice_ai a where a.notice_id = n.id and a.verdict in ('추천', '검토'))");
+        } else if (f.relevantOnly()) {
             w.add(Relevance.SQL);   // 우리 회사 관련 공고만(제외된 공고는 늘 빠진다)
         }
         if (!f.includeCanceled()) {
@@ -223,7 +236,8 @@ public class NoticeQuery {
         return new Item(rs.getLong("id"), source, source.label(), rs.getString("title"), rs.getString("organization"),
                 rs.getString("kind"), rs.getString("region"), instant(rs.getTimestamp("posted_at")), deadline,
                 rs.getString("detail_url"), (Long) rs.getObject("amount"), cats, tags, rs.getBoolean("excluded"),
-                rs.getString("excluded_by"), deal, score.points(), score.reasons());
+                rs.getString("excluded_by"), deal, score.points(), score.reasons(),
+                rs.getObject("ai_score") == null ? null : rs.getInt("ai_score"), rs.getString("ai_verdict"));
     }
 
     static Instant instant(Timestamp t) {
